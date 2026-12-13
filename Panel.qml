@@ -20,7 +20,7 @@ Panel {
   property var anchorItem: null
   property var hostWidget: null
   readonly property var barIdentity: hostWidget || root
-  readonly property bool genericIcon: client.genericIcon
+  readonly property string barIcon: client.barIcon
   readonly property int unreadCount: client.unreadCount
 
   function open() {
@@ -693,14 +693,17 @@ Panel {
             font.pixelSize: Style.font.bodySmall
           }
 
-          Toggle {
+          Loader {
             width: parent.width
-            label: "Use generic Nostr icon"
-            checked: client.genericIcon
-            foreground: root.bar ? root.bar.foreground : Color.popups.text
-            onClicked: {
-              client.genericIcon = !client.genericIcon
-              client.saveState()
+            active: root.opened && root.showSettings && client.pubkey !== ""
+            sourceComponent: IconPicker {
+              selection: client.barIcon
+              foreground: root.bar ? root.bar.foreground : Color.popups.text
+              onChosen: function(iconId) {
+                if (client.barIcon === iconId) return
+                client.barIcon = iconId
+                client.saveState()
+              }
             }
           }
 

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "Nostr.js" as Nostr
+import "ClientIcons.js" as ClientIcons
 
 // Feed engine for the Nostr bar plugin. Owns the persisted identity + client
 // preference (~/.local/state/omarchy/settings/nostr-notifications.json), the
@@ -14,7 +15,7 @@ Item {
 
   property string npub: ""
   property string pubkey: ""              // hex
-  property bool genericIcon: false
+  property string barIcon: "feather"
   property string clientName: "native"    // deep-link target for clicks
   property var relays: []                 // read (inbox) relays: feed lives here
   property var writeRelays: []            // write (outbox) relays: mutes live here
@@ -123,7 +124,7 @@ Item {
     var st = null
     try { st = JSON.parse(text) } catch (e) {}
     if (!st || typeof st !== "object") return
-    root.genericIcon = st.genericIcon === true
+    root.barIcon = ClientIcons.fromState(st)
     if (Nostr.isValidClientName(st.clientName || "")) root.clientName = st.clientName
     if (Array.isArray(st.types)) {
       var all = ["reply", "mention", "repost", "reaction", "zap"]
@@ -175,7 +176,7 @@ Item {
       relayListAt: root.relayListAt,
       lastRead: root.lastRead,
       clientName: root.clientName,
-      genericIcon: root.genericIcon,
+      barIcon: root.barIcon,
       types: root.enabledTypes,
       blocked: root.blockedAuthors
     }, null, 2)

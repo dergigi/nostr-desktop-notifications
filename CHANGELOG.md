@@ -7,6 +7,14 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Choose any of the 33 client logos from Feather Android or the generic Nostr icon in Settings. Changing the icon leaves the link handler and filters alone.
+
+### Changed
+
+- The bar icon picker replaces the generic icon switch and preserves its selection.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

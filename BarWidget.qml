@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.impl as ControlsImpl
 import qs.Commons
 import qs.Ui
 
@@ -9,7 +8,7 @@ BarWidget {
   id: root
   moduleName: "io.github.barrydeen.omastr"
 
-  property bool genericIcon: panelLoader.item ? panelLoader.item.genericIcon : false
+  property string barIcon: panelLoader.item ? panelLoader.item.barIcon : "feather"
   readonly property int unread: panelLoader.item ? panelLoader.item.unreadCount : 0
 
   function injectPanel() {
@@ -72,13 +71,11 @@ BarWidget {
 
     // The icon loader measures its child before assigning a canvas size.
     iconComponent: Component {
-      ControlsImpl.IconImage {
+      ClientIcon {
         width: button.opticalSize
         height: width
-        sourceSize: Qt.size(64, 64)
-        source: root.genericIcon ? "icons/nostr_basic.png" : "icons/feather.svg"
-        color: root.genericIcon ? button.foreground : "transparent"
-        fillMode: Image.PreserveAspectFit
+        iconId: root.barIcon
+        foreground: button.foreground
       }
     }
 
