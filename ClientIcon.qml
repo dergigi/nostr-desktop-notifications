@@ -7,7 +7,7 @@ ControlsImpl.IconImage {
   required property color foreground
   readonly property var iconInfo: ClientIcons.resolve(iconId)
   sourceSize: Qt.size(64, 64)
-  source: iconInfo.file
+  source: Qt.resolvedUrl(iconInfo.file)
   color: iconInfo.tint ? foreground : "transparent"
   fillMode: Image.PreserveAspectFit
 }
