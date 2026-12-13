@@ -7,6 +7,10 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The bar icon shows unread activity in color and turns grayscale when caught up. Monochrome logos turn blue. This replaces the unread dot.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added

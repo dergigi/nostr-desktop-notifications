@@ -34,7 +34,7 @@ Item {
   property var notifications: []          // row models, newest first
   property var profiles: ({})             // author hex -> parsed kind 0
   property var fetchedEvents: ({})        // parent event id -> {author, kind, content}
-  property int unreadCount: 0
+  readonly property bool hasUnread: notifications.some(n => n.created > root.lastRead)
 
   readonly property string statePath: Quickshell.env("HOME") + "/.local/state/omarchy/settings/nostr-notifications.json"
   readonly property string avatarDir: Quickshell.env("HOME") + "/.cache/omarchy/nostr/avatars"
@@ -103,7 +103,6 @@ Item {
       else root.seen[n.id] = false
     }
     root.notifications = kept
-    updateUnread()
 
     if (!root.resolving) root.resubscribe()
   }
@@ -500,7 +499,6 @@ Item {
     }
     if (dropped) {
       root.notifications = kept
-      updateUnread()
     }
   }
 
@@ -602,7 +600,6 @@ Item {
     }
     if (subId === root.subFeed && !root.synced) {
       root.synced = true
-      updateUnread()
     }
   }
 
@@ -668,7 +665,6 @@ Item {
     list.sort(function (a, b) { return b.created - a.created })
     if (list.length > 100) list = list.slice(0, 100)
     root.notifications = list
-    updateUnread()
 
     // Genuinely fresh while we're caught up - queue a desktop ping. Held for
     // the profile timer so the popup can show the real name + avatar.
@@ -754,20 +750,11 @@ Item {
 
   function markRead() {
     root.lastRead = Nostr.nowSec()
-    updateUnread()
     root.saveState()
   }
 
   function clear() {
     root.notifications = []
     root.seen = ({})
-  }
-
-  function updateUnread() {
-    var n = 0
-    for (var i = 0; i < root.notifications.length; i++) {
-      if (root.notifications[i].created > root.lastRead) n++
-    }
-    root.unreadCount = n
   }
 }

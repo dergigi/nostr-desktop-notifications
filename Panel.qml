@@ -21,7 +21,7 @@ Panel {
   property var hostWidget: null
   readonly property var barIdentity: hostWidget || root
   readonly property string barIcon: client.barIcon
-  readonly property int unreadCount: client.unreadCount
+  readonly property bool hasUnread: client.hasUnread
 
   function open() {
     root.controller.show()

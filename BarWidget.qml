@@ -2,14 +2,14 @@ import QtQuick
 import qs.Commons
 import qs.Ui
 
-// Bar slot for the Nostr plugin: Nostr icon, unread dot, and the host for
+// Bar slot for the Nostr plugin: Nostr icon and the host for
 // the feed popup (Panel.qml, kept loaded so the relay sockets stay up).
 BarWidget {
   id: root
   moduleName: "io.github.barrydeen.omastr"
 
   property string barIcon: panelLoader.item ? panelLoader.item.barIcon : "feather"
-  readonly property int unread: panelLoader.item ? panelLoader.item.unreadCount : 0
+  property bool hasUnread: panelLoader.item ? panelLoader.item.hasUnread : false
 
   function injectPanel() {
     var target = panelLoader.item
@@ -67,31 +67,22 @@ BarWidget {
     bar: root.bar
     text: ""
     slotSize: Style.bar.iconSlot
-    tooltipText: "Nostr"
+    tooltipText: root.hasUnread ? "Nostr · Unread notifications" : "Nostr"
 
     // The icon loader measures its child before assigning a canvas size.
     iconComponent: Component {
-      ClientIcon {
+      NotificationIcon {
         width: button.opticalSize
         height: width
         iconId: root.barIcon
-        foreground: button.foreground
+        hasUnread: root.hasUnread
+        barForeground: button.foreground
       }
     }
 
     onPressed: function(b) {
       if (b === Qt.RightButton && panelLoader.item) panelLoader.item.clientRefresh()
       else root.togglePanel()
-    }
-
-    Rectangle {
-      visible: root.unread > 0
-      width: Style.space(6)
-      height: width
-      radius: width / 2
-      anchors.right: parent.right
-      anchors.top: parent.top
-      color: Color.accent
     }
   }
 }
