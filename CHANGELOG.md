@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to Nostr Desktop Notifications are documented here.
+
+This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- Open panel rows and desktop alerts in the default Nostr application.
+- Connect with an npub, NIP-05 address or bare domain.
+- Choose between the Feather logo and the generic Nostr icon.
+
+### Changed
+
+- Show a small unread dot in place of notification counts.
+- Enable replies and mentions by default and let each filter be changed separately.
+
+### Fixed
+
+- Open the actual reply when it references a parent note.
+- Give bar icons explicit dimensions so they remain visible.
+- Keep subscriptions open to new events after the initial sync.
+
+[Unreleased]: https://github.com/dergigi/nostr-desktop-notifications/compare/b290b06...HEAD
+[1.1.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/844baae...b290b06
