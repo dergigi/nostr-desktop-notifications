@@ -1,77 +1,60 @@
-# Omastr
+# Nostr Desktop Notifications
 
-Nostr notifications for the Omarchy (Quattro) bar. Enter your npub and Omastr
-connects to the relays from your NIP-65 relay list over live websockets,
-showing zaps, replies, mentions, reposts and reactions — with author profiles,
-avatars, quoted context and inline images/video.
+A read-only [Omarchy](https://omarchy.org/) bar plugin for Nostr replies and
+mentions. A small dot marks unread activity. Click a notification to open the
+conversation in your desktop’s default Nostr app.
 
-Omastr is fully read-only: it never signs or publishes anything. Your npub is
-your public, read-only key.
-
-## Requirements
-
-- Omarchy (Quattro shell)
-- `qt6-websockets` (for the relay connections)
-- `qt6-multimedia` with the FFmpeg backend (only needed to play videos inline;
-  images work without it)
-
-Install on Arch-based systems:
-
-```sh
-sudo pacman -S qt6-websockets qt6-multimedia-ffmpeg
-```
+This is a fork of [Omastr](https://github.com/barrydeen/omastr). It keeps the
+original plugin ID and settings so existing installations can switch without
+losing their identity or read position. Install only one at a time.
 
 ## Install
 
 ```sh
-omarchy plugin add https://github.com/barrydeen/omastr.git --enable
+omarchy pkg add qt6-websockets qt6-multimedia-ffmpeg qt6-svg curl
+omarchy plugin add https://github.com/dergigi/nostr-desktop-notifications.git --enable
 ```
 
-## Usage
+Click the blue feather. Enter an npub, a NIP-05 address such as
+`alice@example.com`, or a bare domain. A domain uses the `_` entry. The plugin
+resolves the address once over HTTPS and saves the public key locally.
+It never needs a signer or private key.
 
-Click the Omastr icon in the bar to open your notifications feed.
+## Use
 
-- Select **Settings → Open in → Default app** to open panel rows and desktop
-  notifications as `nostr:nevent1…` links. Your desktop needs a registered
-  `nostr:` handler such as Feather Desktop. You can also choose Primal,
-  Jumble, Coracle or Nostrich.
-- Images in replies render inline; videos load paused, click to play (muted).
-- The gear opens Settings: preferred client, per-type notification filters
-  (replies & mentions, reposts, reactions, zaps), your connected relays and
-  disconnect.
-- Your public NIP-51 mute list is honored: notifications from muted accounts
-  are hidden automatically (encrypted private mutes can't be read without
-  your nsec, so only public mutes apply). The list is fetched from your
-  write (outbox) relays per NIP-65; the feed itself stays on read relays.
-- Newly arriving events also send a desktop notification (with sender avatar),
-  clickable to the same deep link.
-- Right-click the bar icon refreshes subscriptions (usually unnecessary —
-  sockets are live).
+- Click the bar icon to open the feed and mark it read. Right-click to refresh subscriptions.
+- Click a row or a new desktop notification to open a `nostr:nevent` link.
+  Check the registered app with `xdg-mime query default x-scheme-handler/nostr`.
+  [Feather Desktop](https://github.com/dergigi/feather-desktop) is one option.
+- Open the gear menu to change **Open in** to a web client or enable **Use generic Nostr icon**.
+  The icon and link handler are independent.
+- Replies and mentions start enabled. The gear menu has separate switches
+  for replies, mentions, reposts, reactions and zaps. Existing settings take precedence.
 
-## Configure
+## Relay and privacy notes
+
+The plugin discovers read relays from your NIP-65 list and keeps WebSocket
+subscriptions open while the widget is loaded. It also queries public profile,
+context and mute data. Private mutes and events behind authentication may be
+unavailable. The widget inherits Omastr’s reliance on relays for event authenticity.
+It does not independently verify signatures. Remote avatars and inline media can
+load from third-party hosts.
+
+Identity, read position and preferences live in
+`~/.local/state/omarchy/settings/nostr-notifications.json`.
+Notification avatars are cached in `~/.cache/omarchy/nostr/avatars/`.
+
+## Development
 
 ```sh
-# Move the widget, e.g. to the left side of the bar
-omarchy bar move io.github.barrydeen.omastr --section left
+node test-links.cjs
+omarchy plugin validate "$PWD"
+omarchy agent look plugin "$PWD"
 ```
 
-State (npub, relay list, read marker, settings) lives in
-`~/.local/state/omarchy/settings/nostr-notifications.json`. Notification
-avatars are cached under `~/.cache/omarchy/nostr/avatars/`.
+## Credits
 
-## Remove
-
-```sh
-omarchy plugin remove io.github.barrydeen.omastr
-```
-
-## Notes
-
-- Media detection uses file extensions on URLs in note content; exotic hosting
-  without an extension shows as a plain link.
-- The 8-bit Nostr logo in `icons/` is from
-  [nostr-8bit-icons](https://github.com/erikhodl/nostr-8bit-icons).
-
-## License
-
-MIT
+MIT. Based on [Omastr](https://github.com/barrydeen/omastr) by barrydeen.
+The [Feather logo](icons/feather.svg) comes from Feather Desktop
+([license](icons/feather-LICENSE)). The generic icon comes from
+[nostr-8bit-icons](https://github.com/erikhodl/nostr-8bit-icons).
