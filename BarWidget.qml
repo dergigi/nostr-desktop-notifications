@@ -1,9 +1,9 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import qs.Commons
 import qs.Ui
 
-// Bar slot for the Nostr plugin: bell icon, unread badge, and the host for
+// Bar slot for the Nostr plugin: Nostr icon, unread dot, and the host for
 // the feed popup (Panel.qml, kept loaded so the relay sockets stay up).
 BarWidget {
   id: root
@@ -67,9 +67,7 @@ BarWidget {
     bar: root.bar
     text: ""
     slotSize: Style.bar.iconSlot
-    tooltipText: root.unread > 0
-      ? "Nostr - " + root.unread + " unread"
-      : "Nostr"
+    tooltipText: "Nostr"
 
     // 8-bit nostr mark (erikhodl/nostr-8bit-icons), tinted to the bar's
     // foreground so it tracks the active theme.
@@ -80,8 +78,9 @@ BarWidget {
         fillMode: Image.PreserveAspectFit
         layer.enabled: true
         layer.smooth: true
-        layer.effect: ColorOverlay {
-          color: button.foreground
+        layer.effect: MultiEffect {
+          colorization: 1
+          colorizationColor: button.foreground
         }
       }
     }
@@ -93,24 +92,12 @@ BarWidget {
 
     Rectangle {
       visible: root.unread > 0
-      width: Math.max(badgeLabel.implicitWidth + Style.space(4), height)
-      height: badgeLabel.implicitHeight + Style.space(2)
-      radius: height / 2
+      width: Style.space(6)
+      height: width
+      radius: width / 2
       anchors.right: parent.right
       anchors.top: parent.top
-      anchors.rightMargin: -Style.space(2)
-      anchors.topMargin: -Style.space(1)
-      color: Color.urgent
-
-      Text {
-        id: badgeLabel
-        anchors.centerIn: parent
-        text: root.unread > 99 ? "99+" : root.unread
-        color: "white"
-        font.family: button.fontFamily
-        font.pixelSize: Style.font.bodySmall
-        font.bold: true
-      }
+      color: Color.accent
     }
   }
 }

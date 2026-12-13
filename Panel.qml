@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import QtMultimedia
 import Quickshell
 import Quickshell.Io
@@ -174,10 +174,7 @@ Panel {
     var shown = hosts.slice(0, 3).join(" · ")
     if (hosts.length > 3) shown += " +" + (hosts.length - 3)
     if (client.socketCount === 0) return "Connecting to " + shown + "…"
-    var line = client.socketCount + "/" + client.relays.length + " relays: " + shown
-    line += " · " + client.notifications.length + (client.synced ? "" : "+") + " notification"
-    line += client.notifications.length === 1 ? "" : "s"
-    return line
+    return "Connected · " + shown
   }
 
 
@@ -228,6 +225,7 @@ Panel {
         readonly property var profile: client.profiles[client.pubkey]
 
         Text {
+          textFormat: Text.PlainText
           anchors.centerIn: parent
           visible: !ownAvatarImage.visible
           text: root.authorName(client.pubkey).charAt(0).toUpperCase()
@@ -248,7 +246,8 @@ Panel {
           fillMode: Image.PreserveAspectCrop
           layer.enabled: true
           layer.smooth: true
-          layer.effect: OpacityMask {
+          layer.effect: MultiEffect {
+            maskEnabled: true
             maskSource: ownAvatarMask
           }
         }
@@ -263,6 +262,7 @@ Panel {
 
         Rectangle {
           id: ownAvatarMask
+          layer.enabled: true
           width: ownAvatarBg.width
           height: ownAvatarBg.height
           radius: width / 2
@@ -280,6 +280,7 @@ Panel {
         spacing: Style.space(1)
 
         Text {
+          textFormat: Text.PlainText
           text: root.showSettings ? "Settings" : (client.pubkey !== "" ? root.authorName(client.pubkey) : "Nostr")
           width: parent.width
           elide: Text.ElideRight
@@ -290,6 +291,7 @@ Panel {
         }
 
         Text {
+          textFormat: Text.PlainText
           text: client.error !== ""
                   ? client.error
                   : (root.showSettings ? statusLine() : client.npub)
@@ -348,6 +350,7 @@ Panel {
           spacing: Style.space(10)
 
           Text {
+            textFormat: Text.PlainText
             width: parent.width
             wrapMode: Text.WordWrap
             text: "Enter your npub to follow your notifications. It's your public, read-only key — nothing here can sign or send on your behalf."
@@ -372,6 +375,7 @@ Panel {
         }
 
         Text {
+          textFormat: Text.PlainText
           visible: client.pubkey !== "" && !root.showSettings && client.notifications.length === 0
           width: parent.width
           wrapMode: Text.WordWrap
@@ -442,6 +446,7 @@ Panel {
                 }
 
                 Text {
+                  textFormat: Text.PlainText
                   anchors.centerIn: parent
                   visible: rowImage.status !== Image.Ready
                   text: root.authorName(modelData.author).charAt(0).toUpperCase()
@@ -462,7 +467,8 @@ Panel {
                   fillMode: Image.PreserveAspectCrop
                   layer.enabled: true
                   layer.smooth: true
-                  layer.effect: OpacityMask {
+                  layer.effect: MultiEffect {
+                    maskEnabled: true
                     maskSource: avatarMask
                   }
                 }
@@ -477,6 +483,7 @@ Panel {
 
                 Rectangle {
                   id: avatarMask
+                  layer.enabled: true
                   width: rowAvatar.width
                   height: rowAvatar.height
                   radius: width / 2
@@ -485,6 +492,7 @@ Panel {
               }
 
               Text {
+                textFormat: Text.PlainText
                 id: rowTime
                 anchors.right: parent.right
                 anchors.top: parent.top
@@ -507,6 +515,7 @@ Panel {
                   spacing: Style.space(6)
 
                   Text {
+                    textFormat: Text.PlainText
                     id: rowName
                     text: root.authorName(modelData.author)
                     color: root.bar ? root.bar.foreground : Color.popups.text
@@ -526,6 +535,7 @@ Panel {
                     border.color: Util.alpha(root.typeColor(modelData.type), 0.45)
 
                     Text {
+                      textFormat: Text.PlainText
                       id: rowChipLabel
                       anchors.centerIn: parent
                       leftPadding: Style.space(7)
@@ -533,23 +543,14 @@ Panel {
                       text: root.typeIcon(modelData.type) + " " + root.typeLabel(modelData.type)
                       color: root.typeColor(modelData.type)
                       font.family: root.bar ? root.bar.fontFamily : Style.font.family
-            font.pixelSize: Style.font.bodySmall
-          }
-
-          Text {
-            visible: Object.keys(client.mutedAuthors).length > 0
-            width: parent.width
-            wrapMode: Text.WordWrap
-            text: Object.keys(client.mutedAuthors).length + " muted accounts hidden from notifications."
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
-            font.family: root.bar ? root.bar.fontFamily : Style.font.family
-            font.pixelSize: Style.font.bodySmall
-          }
+                      font.pixelSize: Style.font.bodySmall
+                    }
                   }
                 }
               }
 
               Text {
+                textFormat: Text.PlainText
                 id: rowDetail
                 anchors.left: rowNameRow.left
                 anchors.right: parent.right
@@ -567,6 +568,7 @@ Panel {
 
               // Quoted parent note, in italics instead of an arrow prefix.
               Text {
+                textFormat: Text.PlainText
                 id: rowContext
                 anchors.left: rowNameRow.left
                 anchors.right: parent.right
@@ -631,6 +633,7 @@ Panel {
                   color: Util.alpha("#000000", 0.55)
 
                   Text {
+                    textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: "▶"
                     color: "white"
@@ -660,6 +663,7 @@ Panel {
           spacing: Style.space(12)
 
           Text {
+            textFormat: Text.PlainText
             text: "CLIENT"
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
@@ -677,6 +681,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             width: parent.width
             wrapMode: Text.WordWrap
             text: "Default app opens nostr: links in your desktop’s Nostr client."
@@ -688,6 +693,7 @@ Panel {
           PanelSeparator { width: parent.width }
 
           Text {
+            textFormat: Text.PlainText
             text: "NOTIFICATIONS"
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
@@ -701,7 +707,8 @@ Panel {
 
             Repeater {
               model: [
-                { group: "replies", label: "Replies & mentions" },
+                { group: "replies", label: "Replies" },
+                { group: "mentions", label: "Mentions" },
                 { group: "reposts", label: "Reposts" },
                 { group: "reactions", label: "Reactions" },
                 { group: "zaps", label: "Zaps" }
@@ -721,6 +728,7 @@ Panel {
           PanelSeparator { width: parent.width }
 
           Text {
+            textFormat: Text.PlainText
             text: "BLOCKED"
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
@@ -756,6 +764,7 @@ Panel {
                 spacing: Style.space(8)
 
                 Text {
+                  textFormat: Text.PlainText
                   width: parent.width - unblockButton.width - parent.spacing
                   elide: Text.ElideMiddle
                   verticalAlignment: Text.AlignVCenter
@@ -778,6 +787,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             width: parent.width
             wrapMode: Text.WordWrap
             text: "Public NIP-51 mutes apply automatically; this list covers the rest."
@@ -789,6 +799,7 @@ Panel {
           PanelSeparator { width: parent.width }
 
           Text {
+            textFormat: Text.PlainText
             text: "ACCOUNT"
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
@@ -797,6 +808,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             width: parent.width
             elide: Text.ElideMiddle
             text: client.npub
@@ -822,6 +834,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             width: parent.width
             wrapMode: Text.WordWrap
             text: "This plugin is read-only — it never signs or publishes."
@@ -833,6 +846,7 @@ Panel {
           PanelSeparator { width: parent.width }
 
           Text {
+            textFormat: Text.PlainText
             text: "RELAYS (NIP-65)"
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
@@ -841,6 +855,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             text: "Read (inbox) — feed"
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.45)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
@@ -855,6 +870,7 @@ Panel {
               model: client.relays
 
               Text {
+                textFormat: Text.PlainText
                 required property var modelData
                 width: parent.width
                 elide: Text.ElideMiddle
@@ -867,6 +883,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             text: "Write (outbox) — mutes"
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.45)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
@@ -881,6 +898,7 @@ Panel {
               model: client.writeRelays
 
               Text {
+                textFormat: Text.PlainText
                 required property var modelData
                 width: parent.width
                 elide: Text.ElideMiddle

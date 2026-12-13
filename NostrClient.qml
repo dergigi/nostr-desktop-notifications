@@ -14,7 +14,7 @@ Item {
 
   property string npub: ""
   property string pubkey: ""              // hex
-  property string clientName: "primal"    // deep-link target for clicks
+  property string clientName: "native"    // deep-link target for clicks
   property var relays: []                 // read (inbox) relays: feed lives here
   property var writeRelays: []            // write (outbox) relays: mutes live here
   property var allRelays: []              // union; what we keep connected to
@@ -60,9 +60,10 @@ Item {
 
   // Event kinds the user wants surfaced (reply/mention = kind 1, repost = 6,
   // reaction = 7, zap = 9735). Editable from the settings view.
-  property var enabledTypes: ["reply", "mention", "repost", "reaction", "zap"]
+  property var enabledTypes: ["reply", "mention"]
   readonly property var typeGroups: ({
-    replies: ["reply", "mention"],
+    replies: ["reply"],
+    mentions: ["mention"],
     reposts: ["repost"],
     reactions: ["reaction"],
     zaps: ["zap"]
@@ -122,18 +123,17 @@ Item {
     try { st = JSON.parse(text) } catch (e) {}
     if (!st || typeof st !== "object") return
     if (Nostr.isValidClientName(st.clientName || "")) root.clientName = st.clientName
-    if (Array.isArray(st.types) && st.types.length > 0) {
+    if (Array.isArray(st.types)) {
       var all = ["reply", "mention", "repost", "reaction", "zap"]
       var ts = st.types.filter(function (t) { return all.indexOf(t) !== -1 })
-      if (ts.length > 0) root.enabledTypes = ts
+      if (ts.length > 0 || !st.types.length) root.enabledTypes = ts
     }
     if (Array.isArray(st.blocked)) {
       root.blockedAuthors = st.blocked.filter(function (h) {
         return typeof h === "string" && /^[0-9a-f]{64}$/.test(h)
       }).map(function (h) { return h.toLowerCase() })
     } else {
-      // No stored list yet: seed with the locally reported block.
-      root.blockedAuthors = ["d7100f9e3079cb803be226e198269bf9aa8d1e7576d7fbe27a009a3a1780be22"]
+      root.blockedAuthors = []
     }
     var hex = Nostr.npubToHex(st.npub || "")
     if (hex === "" || hex === root.pubkey) return
@@ -421,8 +421,7 @@ Item {
     return {
       kinds: feedKinds(),
       "#p": [root.pubkey],
-      limit: 30,
-      until: Nostr.nowSec()
+      limit: 30
     }
   }
 
