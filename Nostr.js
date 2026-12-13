@@ -170,10 +170,10 @@ function nevent(idHex, opts) {
   return bech32Encode("nevent", data)
 }
 
-// Client deep-link routes (verified: primal.net, jumble.social,
-// coracle.social, nostrich.org all serve /e/<nevent1|note1|hex>).
+// Each route takes the same NIP-19 event pointer.
 var CLIENTS = {
   native: { label: "Default app", base: "nostr:" },
+  njump: { label: "njump.to", base: "https://njump.to/" },
   primal: { label: "Primal", base: "https://primal.net/e/" },
   jumble: { label: "Jumble", base: "https://jumble.social/notes/" },
   coracle: { label: "Coracle", base: "https://coracle.social/notes/" },
@@ -181,13 +181,9 @@ var CLIENTS = {
 }
 
 function clientOptions() {
-  return [
-    { label: "Default app", value: "native" },
-    { label: "Primal", value: "primal" },
-    { label: "Jumble", value: "jumble" },
-    { label: "Coracle", value: "coracle" },
-    { label: "Nostrich", value: "nostrich" }
-  ]
+  return Object.keys(CLIENTS).map(function(value) {
+    return { label: CLIENTS[value].label, value: value }
+  })
 }
 
 function isValidClientName(name) {

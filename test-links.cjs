@@ -16,6 +16,13 @@ for (const type of ["reply", "mention"])
 for (const type of ["reaction", "repost", "zap"])
   assert.equal(url({ ...n, type }), "nostr:" + Nostr.nevent(parent, { relays: [n.relay] }))
 assert.equal(Nostr.eventUrl("native", "invalid"), "")
+const gateway = Nostr.clientOptions().find(option => option.label === "njump.to")
+assert.ok(gateway && Nostr.isValidClientName(gateway.value))
+root.clientName = gateway.value
+for (const type of ["reply", "mention"])
+  assert.equal(url({ ...n, type }), "https://njump.to/" + pointer)
+assert.equal(url({ ...n, type: "reaction" }), "https://njump.to/" + Nostr.nevent(parent, { relays: [n.relay] }))
+assert.equal(Nostr.eventUrl(gateway.value, "invalid"), "")
 root.clientName = "primal"
 assert.equal(url({ ...n, type: "reply" }), "https://primal.net/e/" + pointer)
 

@@ -7,6 +7,10 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Choose **njump.to** under **Open in** for panel rows and desktop alerts.
+
 ### Changed
 
 - The bar icon shows unread activity in color and turns grayscale when caught up. Monochrome logos turn blue. This replaces the unread dot.
