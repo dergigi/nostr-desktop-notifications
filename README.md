@@ -26,8 +26,11 @@ It never needs a signer or private key.
 - Click a row or a new desktop notification to open a `nostr:nevent` link.
   Check the registered app with `xdg-mime query default x-scheme-handler/nostr`.
   [Feather Desktop](https://github.com/dergigi/feather-desktop) is one option.
-- Open the gear menu to change **Open in** to a web client or enable **Use generic Nostr icon**.
-  The icon and link handler are independent.
+- Open the gear menu and choose a logo under **Bar icon**. Hover to see
+  client names. Feather is the default, with the generic Nostr ostrich next
+  to it. All 34 choices are bundled locally.
+- **Open in** controls where links open. Changing the bar icon leaves this
+  setting alone.
 - Replies and mentions start enabled. The gear menu has separate switches
   for replies, mentions, reposts, reactions and zaps. Existing settings take precedence.
 
@@ -48,13 +51,17 @@ Notification avatars are cached in `~/.cache/omarchy/nostr/avatars/`.
 
 ```sh
 node test-links.cjs
+node test-icons.cjs
 omarchy plugin validate "$PWD"
 omarchy agent look plugin "$PWD"
 ```
 
+See the [changelog](CHANGELOG.md) for release notes.
+
 ## Credits
 
 MIT. Based on [Omastr](https://github.com/barrydeen/omastr) by barrydeen.
+See [client icon sources and notices](icons/README.md).
 The [Feather logo](icons/feather.svg) comes from Feather Desktop
 ([license](icons/feather-LICENSE)). The generic icon comes from
 [nostr-8bit-icons](https://github.com/erikhodl/nostr-8bit-icons).
