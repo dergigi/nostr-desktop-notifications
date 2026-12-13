@@ -31,11 +31,12 @@ omarchy plugin add https://github.com/barrydeen/omastr.git --enable
 
 Click the Omastr icon in the bar to open your notifications feed.
 
-- Click any row (or press Enter on the top one) to open the event in your
-  chosen web client — Primal, Jumble, Coracle or Nostrich — via a `nevent`
-  deep link that tells the client which relays to fetch from.
+- Select **Settings → Open in → Default app** to open panel rows and desktop
+  notifications as `nostr:nevent1…` links. Your desktop needs a registered
+  `nostr:` handler such as Feather Desktop. You can also choose Primal,
+  Jumble, Coracle or Nostrich.
 - Images in replies render inline; videos load paused, click to play (muted).
-- The gear opens Settings: default web client, per-type notification filters
+- The gear opens Settings: preferred client, per-type notification filters
   (replies & mentions, reposts, reactions, zaps), your connected relays and
   disconnect.
 - Your public NIP-51 mute list is honored: notifications from muted accounts

@@ -660,7 +660,7 @@ Panel {
           spacing: Style.space(12)
 
           Text {
-            text: "WEB CLIENT"
+            text: "CLIENT"
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.caption
@@ -679,7 +679,7 @@ Panel {
           Text {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: "Where clicking a notification (or pressing Enter) opens the event."
+            text: "Default app opens nostr: links in your desktop’s Nostr client."
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall

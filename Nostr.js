@@ -152,6 +152,7 @@ function nevent(idHex, opts) {
 // Client deep-link routes (verified: primal.net, jumble.social,
 // coracle.social, nostrich.org all serve /e/<nevent1|note1|hex>).
 var CLIENTS = {
+  native: { label: "Default app", base: "nostr:" },
   primal: { label: "Primal", base: "https://primal.net/e/" },
   jumble: { label: "Jumble", base: "https://jumble.social/notes/" },
   coracle: { label: "Coracle", base: "https://coracle.social/notes/" },
@@ -160,6 +161,7 @@ var CLIENTS = {
 
 function clientOptions() {
   return [
+    { label: "Default app", value: "native" },
     { label: "Primal", value: "primal" },
     { label: "Jumble", value: "jumble" },
     { label: "Coracle", value: "coracle" },

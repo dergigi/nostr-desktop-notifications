@@ -704,16 +704,16 @@ Item {
 
   // ---------- Client deep links ----------
 
-  // Reactions/reposts/zaps point the browser at the note they target (the e
+  // Reactions/reposts/zaps open the note they target (the e
   // tag); replies/mentions point at the notification event itself.
   function notificationUrl(n) {
-    var target = n.refId !== "" ? n.refId : n.id
+    var target = n.type === "reply" || n.type === "mention" ? n.id : (n.refId || n.id)
     var ref = root.fetchedEvents[target]
     var opts = { relays: n.relay ? [n.relay] : [] }
     if (ref) {
       opts.authorHex = ref.author
       opts.kind = ref.kind
-    } else if (n.refId === "") {
+    } else if (target === n.id) {
       opts.authorHex = n.author
       opts.kind = Number(n.kind) || 1
     }
