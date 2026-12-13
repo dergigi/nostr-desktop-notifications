@@ -13,6 +13,7 @@ and [Semantic Versioning](https://semver.org/).
 
 - The plugin now uses `io.github.dergigi.nostr-desktop-notifications` and stores its preferences and avatar cache separately from Omastr. Existing users should follow the [1.x migration instructions](README.md#upgrade-from-1x).
 - The feed loads rows as you scroll and keeps your place when new notes arrive. Use Page Up, Page Down, Home and End to navigate.
+- Header and feed avatars line up. Reply and mention labels leave more room for names.
 
 ### Fixed
 

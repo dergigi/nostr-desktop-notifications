@@ -44,6 +44,7 @@ Removal leaves your local preferences and avatar cache in the paths below.
 ## Use
 
 - Click the icon to mark the feed as read. It turns grayscale. Right-click to refresh.
+- Scroll with the wheel or touchpad. Page Up and Page Down move through the feed. Home and End jump to the newest and oldest notes.
 - The gear menu has separate filters for replies, mentions, reposts, reactions and zaps. Replies and mentions start enabled.
 - **Open in** controls where rows and desktop alerts open. Choose a web client such as **njump.to** or use a native `nostr:` handler like [Feather Desktop](https://github.com/dergigi/feather-desktop). Check yours with `xdg-mime query default x-scheme-handler/nostr`.
 - **Bar icon** offers 34 local icons. Changing it leaves your link handler alone.

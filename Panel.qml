@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Effects
 import QtMultimedia
 import Quickshell
 import Quickshell.Io
@@ -136,14 +135,6 @@ Panel {
     return "#9a87cf"
   }
 
-  function typeIcon(type) {
-    if (type === "zap") return "⚡"
-    if (type === "repost") return "🔁"
-    if (type === "reaction") return "❤️"
-    if (type === "reply") return "💬"
-    return "📣"
-  }
-
   function typeLabel(type) {
     if (type === "zap") return "Zap"
     if (type === "repost") return "Repost"
@@ -204,7 +195,7 @@ Panel {
       id: header
       width: parent.width
       anchors.top: parent.top
-      implicitHeight: Math.max(ownAvatarBg.height, headerLabels.height, navButton.implicitHeight, backButton.implicitHeight)
+      implicitHeight: Math.max(ownAvatar.height, headerLabels.height, navButton.implicitHeight, backButton.implicitHeight)
 
       Button {
         id: backButton
@@ -217,68 +208,20 @@ Panel {
         onClicked: root.showSettings = false
       }
 
-      // Our own avatar, the same circular treatment as the feed rows.
-      Rectangle {
-        id: ownAvatarBg
+      AuthorAvatar {
+        id: ownAvatar
         visible: !root.showSettings && client.pubkey !== ""
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        width: Style.space(28)
-        height: width
-        radius: width / 2
-        color: Qt.hsla((parseInt(client.pubkey.substring(0, 2), 16) % 360) / 360, 0.35, 0.32, 1.0)
-
-        readonly property var profile: client.profiles[client.pubkey]
-
-        Text {
-          textFormat: Text.PlainText
-          anchors.centerIn: parent
-          visible: !ownAvatarImage.visible
-          text: root.authorName(client.pubkey).charAt(0).toUpperCase()
-          color: "white"
-          opacity: 0.85
-          font.family: root.bar ? root.bar.fontFamily : Style.font.family
-          font.pixelSize: Style.font.bodySmall
-          font.bold: true
-        }
-
-        Image {
-          id: ownAvatarImage
-          anchors.fill: parent
-          visible: status === Image.Ready
-          source: ownAvatarBg.profile ? ownAvatarBg.profile.picture : ""
-          sourceSize.width: Style.space(56)
-          sourceSize.height: Style.space(56)
-          fillMode: Image.PreserveAspectCrop
-          layer.enabled: true
-          layer.smooth: true
-          layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: ownAvatarMask
-          }
-        }
-
-        Rectangle {
-          anchors.fill: parent
-          radius: width / 2
-          color: "transparent"
-          border.width: 1
-          border.color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.2)
-        }
-
-        Rectangle {
-          id: ownAvatarMask
-          layer.enabled: true
-          width: ownAvatarBg.width
-          height: ownAvatarBg.height
-          radius: width / 2
-          visible: false
-        }
+        pubkey: client.pubkey
+        name: root.authorName(client.pubkey)
+        picture: client.profiles[client.pubkey]?.picture || ""
+        fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
       }
 
       Column {
         id: headerLabels
-        anchors.left: root.showSettings ? backButton.right : (client.pubkey !== "" ? ownAvatarBg.right : parent.left)
+        anchors.left: root.showSettings ? backButton.right : (client.pubkey !== "" ? ownAvatar.right : parent.left)
         anchors.leftMargin: Style.space(10)
         anchors.right: navButton.left
         anchors.rightMargin: Style.space(10)
@@ -342,8 +285,6 @@ Panel {
         required property var entry
         readonly property var modelData: entry
 
-        readonly property var profile: client.profiles[modelData.author]
-        readonly property bool unread: modelData.created > client.lastRead
         readonly property string contextNote: root.composeContext(modelData)
 
         width: feed.width - Style.space(8)
@@ -355,87 +296,23 @@ Panel {
           onClicked: client.openNotification(row.modelData)
         }
 
-        Rectangle {
-          visible: row.unread
-          width: Style.space(5)
-          height: width
-          radius: width / 2
-          anchors.left: parent.left
-          anchors.top: parent.top
-          anchors.topMargin: Style.space(12)
-          color: Commons.Color.accent
-        }
-
         Item {
           id: rowContent
           anchors.left: parent.left
-          anchors.leftMargin: Style.space(10)
           anchors.right: parent.right
           anchors.top: parent.top
           implicitHeight: Math.max(rowAvatar.height,
-            rowMedia.visible ? rowMedia.y + rowMedia.height
-              : (rowContext.visible ? rowContext.y + rowContext.implicitHeight
-                : (rowDetail.visible ? rowDetail.y + rowDetail.implicitHeight
+            (rowMedia.isImage || rowMedia.isVideo) ? rowMedia.y + rowMedia.height
+              : (row.contextNote !== "" ? rowContext.y + rowContext.implicitHeight
+                : (modelData.detail !== "" ? rowDetail.y + rowDetail.implicitHeight
                                      : rowNameRow.y + rowNameRow.implicitHeight)))
 
-          // Circular avatar, falling back to a colored initial. The
-          // picture is round-masked via OpacityMask because Item clip
-          // is rectangular.
-          Item {
+          AuthorAvatar {
             id: rowAvatar
-            width: Style.space(36)
-            height: Style.space(36)
-
-            Rectangle {
-              anchors.fill: parent
-              radius: width / 2
-              color: Qt.hsla((parseInt(modelData.author.substring(0, 2), 16) % 360) / 360, 0.35, 0.32, 1.0)
-            }
-
-            Text {
-              textFormat: Text.PlainText
-              anchors.centerIn: parent
-              visible: rowImage.status !== Image.Ready
-              text: root.authorName(modelData.author).charAt(0).toUpperCase()
-              color: "white"
-              opacity: 0.85
-              font.family: root.bar ? root.bar.fontFamily : Style.font.family
-              font.pixelSize: Style.font.title
-              font.bold: true
-            }
-
-            Image {
-              id: rowImage
-              anchors.fill: parent
-              visible: status === Image.Ready
-              source: row.profile ? row.profile.picture : ""
-              sourceSize.width: Style.space(72)
-              sourceSize.height: Style.space(72)
-              fillMode: Image.PreserveAspectCrop
-              layer.enabled: true
-              layer.smooth: true
-              layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: avatarMask
-              }
-            }
-
-            Rectangle {
-              anchors.fill: parent
-              radius: width / 2
-              color: "transparent"
-              border.width: 1
-              border.color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.2)
-            }
-
-            Rectangle {
-              id: avatarMask
-              layer.enabled: true
-              width: rowAvatar.width
-              height: rowAvatar.height
-              radius: width / 2
-              visible: false
-            }
+            pubkey: modelData.author
+            name: rowName.text
+            picture: client.profiles[pubkey]?.picture || ""
+            fontFamily: rowName.font.family
           }
 
           Text {
@@ -456,44 +333,30 @@ Panel {
             anchors.right: rowTime.left
             anchors.rightMargin: Style.space(8)
             anchors.top: parent.top
-            height: rowName.implicitHeight
+            implicitHeight: Math.max(rowName.implicitHeight, rowType.implicitHeight)
 
-            Row {
-              spacing: Style.space(6)
+            Text {
+              textFormat: Text.PlainText
+              id: rowName
+              text: root.authorName(modelData.author)
+              color: root.bar ? root.barForeground : Commons.Color.popups.text
+              font.family: root.bar ? root.bar.fontFamily : Style.font.family
+              font.pixelSize: Style.font.body
+              font.bold: true
+              elide: Text.ElideRight
+              width: Math.max(0, Math.min(implicitWidth, parent.width - rowType.width - Style.space(8)))
+            }
 
-              Text {
-                textFormat: Text.PlainText
-                id: rowName
-                text: root.authorName(modelData.author)
-                color: root.bar ? root.barForeground : Commons.Color.popups.text
-                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                font.pixelSize: Style.font.body
-                font.bold: true
-                elide: Text.ElideRight
-                width: Math.min(implicitWidth, rowNameRow.width - rowChip.width - Style.space(6))
-              }
-
-              Rectangle {
-                id: rowChip
-                width: rowChipLabel.implicitWidth
-                height: rowChipLabel.implicitHeight + Style.space(4)
-                radius: height / 2
-                color: Util.alpha(root.typeColor(modelData.type), 0.16)
-                border.width: 1
-                border.color: Util.alpha(root.typeColor(modelData.type), 0.45)
-
-                Text {
-                  textFormat: Text.PlainText
-                  id: rowChipLabel
-                  anchors.centerIn: parent
-                  leftPadding: Style.space(7)
-                  rightPadding: Style.space(7)
-                  text: root.typeIcon(modelData.type) + " " + root.typeLabel(modelData.type)
-                  color: root.typeColor(modelData.type)
-                  font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                  font.pixelSize: Style.font.bodySmall
-                }
-              }
+            Text {
+              id: rowType
+              anchors.left: rowName.right
+              anchors.leftMargin: Style.space(8)
+              anchors.baseline: rowName.baseline
+              textFormat: Text.PlainText
+              text: root.typeLabel(modelData.type)
+              color: root.typeColor(modelData.type)
+              font.family: rowName.font.family
+              font.pixelSize: Style.font.bodySmall
             }
           }
 
@@ -506,7 +369,7 @@ Panel {
             anchors.topMargin: Style.space(2)
             visible: modelData.detail !== ""
             text: modelData.detail
-            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.7)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.85)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.body
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -520,7 +383,7 @@ Panel {
             id: rowContext
             anchors.left: rowNameRow.left
             anchors.right: parent.right
-            anchors.top: rowDetail.visible ? rowDetail.bottom : rowNameRow.bottom
+            anchors.top: modelData.detail !== "" ? rowDetail.bottom : rowNameRow.bottom
             anchors.topMargin: Style.space(2)
             visible: row.contextNote !== ""
             text: row.contextNote
@@ -541,11 +404,11 @@ Panel {
             readonly property bool isVideo: !!modelData.media && modelData.media.type === "video"
             visible: isImage || isVideo
             anchors.left: rowNameRow.left
-            anchors.top: rowContext.visible ? rowContext.bottom
-                                            : (rowDetail.visible ? rowDetail.bottom : rowNameRow.bottom)
+            anchors.top: row.contextNote !== "" ? rowContext.bottom
+                                            : (modelData.detail !== "" ? rowDetail.bottom : rowNameRow.bottom)
             anchors.topMargin: Style.space(4)
-            width: Style.space(240)
-            height: visible ? Style.space(150) : 0
+            width: Math.min(Style.space(240), rowDetail.width)
+            height: Style.space(150)
             radius: Style.space(8)
             clip: true
             border.width: 1
@@ -554,6 +417,7 @@ Panel {
 
             Image {
               anchors.fill: parent
+              asynchronous: true
               visible: rowMedia.isImage
               source: rowMedia.isImage ? modelData.media.url : ""
               sourceSize.width: Style.space(480)
