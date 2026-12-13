@@ -318,6 +318,40 @@ function stripMediaUrl(content, url) {
   return String(content || "").replace(url, " ").replace(/\s+/g, " ").trim()
 }
 
+// Keep only the newest 100 rows. A parent fetched for context may also
+// be a notification, so deduplicate against the feed itself.
+function insertNotification(rows, ev, myHex) {
+  if (rows.length === 100 && ev.created_at <= rows[99].created) return null
+  if (rows.some(row => row.id === ev.id)) return null
+  const note = notificationFromEvent(ev, myHex)
+  if (!note) return null
+  const next = rows.slice()
+  let at = next.length
+  while (at > 0 && next[at - 1].created < note.created) --at
+  next.splice(at, 0, note)
+  if (next.length > 100) next.pop()
+  return { note, rows: next }
+}
+
+function feedTargets(rows, self) {
+  const authors = new Set()
+  const parents = new Set()
+  if (self) authors.add(self)
+  for (const row of rows) {
+    authors.add(row.author)
+    if (row.refId) parents.add(row.refId)
+  }
+  return { authors, parents }
+}
+
+function pruneCache(cache, targets) {
+  const stale = Object.keys(cache).filter(key => !targets.has(key))
+  if (!stale.length) return cache
+  const next = Object.assign({}, cache)
+  for (const key of stale) delete next[key]
+  return next
+}
+
 // Build the row model for a feed event, or null when it should be ignored.
 function notificationFromEvent(ev, myHex) {
   if (!ev || typeof ev.id !== "string") return null
@@ -339,7 +373,6 @@ function notificationFromEvent(ev, myHex) {
     // The quoted parent note (fetched via the e tag) is the useful detail.
     detail = ""
   } else {
-    media = firstMediaUrl(ev.content)
     detail = truncateText(media ? stripMediaUrl(ev.content, media.url) : ev.content, 160)
   }
 

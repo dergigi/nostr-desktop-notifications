@@ -44,7 +44,7 @@ Panel {
   }
 
   function clientRefresh() {
-    client.resubscribe()
+    client.resubscribe(true)
   }
 
   // Two-step disconnect: the button arms itself, asks for a second click,

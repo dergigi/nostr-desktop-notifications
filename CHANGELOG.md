@@ -7,6 +7,14 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Keep relay subscriptions open without replaying the feed every two minutes. Fetch missing profiles and parent notes in batches and drop them when they leave the feed.
+
+### Fixed
+
+- A reply can appear in the feed even if it arrived first as context for another note.
+
 ## [2.0.0] - 2026-12-13
 
 ### Changed

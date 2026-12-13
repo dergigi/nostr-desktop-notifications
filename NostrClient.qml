@@ -48,7 +48,6 @@ Item {
   property int socketCount: 0
 
   property var sockets: []
-  property var seen: ({})
   property var mutedAuthors: ({})     // union of NIP-51 kind 10000 `p` tags, lowercase hex
   property var mutedByRelay: ({})     // relay url -> [hex], so one relay's
                                       // stale/empty list can't wipe another's
@@ -56,8 +55,7 @@ Item {
   // when mutes only exist as encrypted private list items, which a
   // read-only client cannot decrypt.
   property var blockedAuthors: []
-  property var wantedAuthors: ({})
-  property var wantedEvents: ({})
+  readonly property var targets: Nostr.feedTargets(notifications, pubkey)
   property var pendingNotify: []          // rows waiting for profiles before desktop ping
 
   // Event kinds the user wants surfaced (reply/mention = kind 1, repost = 6,
@@ -95,15 +93,7 @@ Item {
     root.enabledTypes = list
     root.saveState()
 
-    // Drop hidden rows, un-forget them so re-enabling can re-pull them.
-    var kept = []
-    for (var j = 0; j < root.notifications.length; j++) {
-      var n = root.notifications[j]
-      if (root.typeEnabled(n.type)) kept.push(n)
-      else root.seen[n.id] = false
-    }
-    root.notifications = kept
-
+    root.notifications = root.notifications.filter(n => root.typeEnabled(n.type))
     if (!root.resolving) root.resubscribe()
   }
 
@@ -141,7 +131,6 @@ Item {
     if (hex === "" || hex === root.pubkey) return
     root.npub = Nostr.hexToNpub(hex)
     root.pubkey = hex
-    root.wantProfile(hex)
     var r = Array.isArray(st.relays) ? st.relays.filter(function (u) { return typeof u === "string" && u.indexOf("wss://") === 0 }) : []
     root.relays = r.length > 0 ? r : Nostr.fallbackRelays()
     var w = Array.isArray(st.writeRelays) ? st.writeRelays.filter(function (u) { return typeof u === "string" && u.indexOf("wss://") === 0 }) : []
@@ -229,12 +218,7 @@ Item {
     root.notifications = []
     root.profiles = ({})
     root.fetchedEvents = ({})
-    root.seen = ({})
-    root.wantedAuthors = ({})
-    root.wantedEvents = ({})
     root.pendingNotify = []
-    // Our own kind-0 drives the footer identity.
-    root.wantProfile(hex)
     root.synced = false
     root.resolving = true
     root.refreshingRelays = false
@@ -259,7 +243,6 @@ Item {
     root.notifications = []
     root.profiles = ({})
     root.fetchedEvents = ({})
-    root.seen = ({})
     root.pendingNotify = []
     root.synced = false
     root.resolving = false
@@ -404,7 +387,7 @@ Item {
     relay.sendRaw(JSON.stringify(["REQ", root.subOutbox, { kinds: [10002], authors: [root.pubkey], limit: 1 }]))
   }
 
-  function subscribeTo(relay) {
+  function subscribeTo(relay, refreshProfiles) {
     if (root.pubkey === "") return
     if (root.resolving) {
       root.askForRelayList(relay)
@@ -418,10 +401,8 @@ Item {
     if (root.relays.indexOf(relay.url) !== -1) {
       relay.sendRaw(JSON.stringify(["REQ", root.subFeed, feedFilter()]))
     }
-    if (root.isBackfillRelay(relay.url)) {
-      relay.sendRaw(JSON.stringify(["REQ", root.subProfiles, profilesFilter()]))
-      relay.sendRaw(JSON.stringify(["REQ", root.subEvents, eventsFilter()]))
-    }
+    if (root.isBackfillRelay(relay.url))
+      root.requestBackfill(relay, refreshProfiles)
     // A relay can be both read and write; the mute list lives on the
     // write side.
     if (root.writeRelays.indexOf(relay.url) !== -1) {
@@ -448,10 +429,6 @@ Item {
       "#p": [root.pubkey],
       limit: 30
     }
-  }
-
-  function profilesFilter() {
-    return { kinds: [0], authors: Object.keys(root.wantedAuthors) }
   }
 
   // Own NIP-51 mute list; refreshed on every (re)subscribe.
@@ -483,23 +460,9 @@ Item {
     return root.blockedAuthors.indexOf(h) !== -1
   }
 
-  // Drop visible rows from blocked/muted authors; un-forget their ids so
-  // unblocking re-pulls them on the next resubscribe.
   function pruneBlocked() {
-    var kept = []
-    var dropped = false
-    for (var j = 0; j < root.notifications.length; j++) {
-      var n = root.notifications[j]
-      if (root.isBlocked(n.author)) {
-        root.seen[n.id] = false
-        dropped = true
-      } else {
-        kept.push(n)
-      }
-    }
-    if (dropped) {
-      root.notifications = kept
-    }
+    var kept = root.notifications.filter(n => !root.isBlocked(n.author))
+    if (kept.length !== root.notifications.length) root.notifications = kept
   }
 
   function addBlocked(input) {
@@ -527,48 +490,37 @@ Item {
     if (!root.resolving) root.resubscribe()
   }
 
-  function eventsFilter() {
-    var ids = Object.keys(root.wantedEvents)
-    if (ids.length > 120) ids = ids.slice(ids.length - 120)
-    return { ids: ids }
+  // Relay subscriptions stream new events until disconnect. Relay.qml
+  // subscribes on reconnect. Right-click also refreshes cached profiles.
+  function resubscribe(refreshProfiles) {
+    for (const relay of root.sockets) subscribeTo(relay, refreshProfiles)
   }
 
-  // Re-sends the active subscriptions everywhere; also used as a keep-alive.
-  function resubscribe() {
-    for (var i = 0; i < root.sockets.length; i++) subscribeTo(root.sockets[i])
+  function requestBackfill(relay, refreshProfiles) {
+    const authors = Array.from(root.targets.authors).filter(key => refreshProfiles || !root.profiles[key])
+    const ids = Array.from(root.targets.parents).filter(id => !root.fetchedEvents[id])
+    function request(sub, filter) {
+      const msg = ["REQ", sub, filter]
+      if (relay) relay.sendRaw(JSON.stringify(msg))
+      else root.broadcastBackfill(msg)
+    }
+    if (authors.length) request(root.subProfiles, { kinds: [0], authors })
+    if (ids.length) request(root.subEvents, { ids })
   }
 
+  // Batch bursts without postponing the first lookup on a busy feed.
+  onNotificationsChanged: {
+    if (!backfillTimer.running) backfillTimer.start()
+  }
   Timer {
-    interval: 120000
-    repeat: true
-    running: root.pubkey !== ""
-    onTriggered: root.resubscribe()
-  }
-
-  // Authors/parent ids accumulate; one debounced REQ per subscription (same
-  // id, so it replaces the prior subscription) carries the whole list.
-  function wantProfile(hex) {
-    if (root.wantedAuthors[hex]) return
-    root.wantedAuthors[hex] = true
-    profilesTimer.restart()
-  }
-
-  function wantEvent(id) {
-    if (!id || root.wantedEvents[id]) return
-    root.wantedEvents[id] = true
-    eventsTimer.restart()
-  }
-
-  Timer {
-    id: profilesTimer
+    id: backfillTimer
     interval: 400
-    onTriggered: root.broadcastBackfill(["REQ", root.subProfiles, root.profilesFilter()])
-  }
-
-  Timer {
-    id: eventsTimer
-    interval: 400
-    onTriggered: root.broadcastBackfill(["REQ", root.subEvents, root.eventsFilter()])
+    onTriggered: {
+      if (!root.pubkey || root.resolving) return
+      root.profiles = Nostr.pruneCache(root.profiles, root.targets.authors)
+      root.fetchedEvents = Nostr.pruneCache(root.fetchedEvents, root.targets.parents)
+      if (root.notifications.length) root.requestBackfill(null, false)
+    }
   }
 
   // ---------- Message handling ----------
@@ -611,20 +563,22 @@ Item {
       return
     }
 
-    if (typeof ev.id !== "string" || root.seen[ev.id]) return
+    if (typeof ev.id !== "string" || !/^[0-9a-f]{64}$/.test(ev.id) || !/^[0-9a-f]{64}$/.test(ev.pubkey)) return
 
     if (subId === root.subProfiles && ev.kind === 0) {
-      root.seen[ev.id] = true
+      if (!root.targets.authors.has(ev.pubkey)) return
+      const previous = root.profiles[ev.pubkey]
+      if (previous && previous.created >= ev.created_at) return
       var next = ({})
       for (var k in root.profiles) next[k] = root.profiles[k]
-      next[ev.pubkey.toLowerCase()] = Nostr.parseProfile(ev.content)
+      next[ev.pubkey] = Nostr.parseProfile(ev.content)
+      next[ev.pubkey].created = ev.created_at
       root.profiles = next
-      notifyTimer.restart()   // richer desktop ping as soon as names land
       return
     }
 
     if (subId === root.subEvents) {
-      root.seen[ev.id] = true
+      if (!root.targets.parents.has(ev.id) || root.fetchedEvents[ev.id]) return
       var fe = ({})
       for (var f in root.fetchedEvents) fe[f] = root.fetchedEvents[f]
       fe[ev.id.toLowerCase()] = {
@@ -644,27 +598,13 @@ Item {
 
     if (subId !== root.subFeed) return
 
-    var n = Nostr.notificationFromEvent(ev, root.pubkey)
-    if (!n) return
-    // Blocked/muted authors never surface; don't mark seen so unblocking
-    // re-pulls them.
-    if (root.isBlocked(n.author)) return
-    // Filtered-out type: don't mark seen, so re-enabling can re-pull it.
-    if (!root.typeEnabled(n.type)) return
-    root.seen[ev.id] = true
+    const update = Nostr.insertNotification(root.notifications, ev, root.pubkey)
+    if (!update) return
+    const n = update.note
+    if (root.isBlocked(n.author) || !root.typeEnabled(n.type)) return
     n.relay = relayUrl
-    root.wantProfile(n.author)
-    root.wantEvent(n.refId)
     if (!root.synced) root.synced = true
-
-    var list = root.notifications.slice()
-    var dup = false
-    for (var j = 0; j < list.length; j++) if (list[j].id === n.id) { dup = true; break }
-    if (dup) return
-    list.push(n)
-    list.sort(function (a, b) { return b.created - a.created })
-    if (list.length > 100) list = list.slice(0, 100)
-    root.notifications = list
+    root.notifications = update.rows
 
     // Genuinely fresh while we're caught up - queue a desktop ping. Held for
     // the profile timer so the popup can show the real name + avatar.
@@ -755,6 +695,5 @@ Item {
 
   function clear() {
     root.notifications = []
-    root.seen = ({})
   }
 }
