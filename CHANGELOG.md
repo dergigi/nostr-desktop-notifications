@@ -7,6 +7,8 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-13
+
 ### Changed
 
 - The plugin now uses `io.github.dergigi.nostr-desktop-notifications` and stores its preferences and avatar cache separately from Omastr. Existing users should follow the [1.x migration instructions](README.md#upgrade-from-1x).
@@ -54,7 +56,8 @@ and [Semantic Versioning](https://semver.org/).
 - Give bar icons explicit dimensions so they remain visible.
 - Keep subscriptions open to new events after the initial sync.
 
-[Unreleased]: https://github.com/dergigi/nostr-desktop-notifications/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/dergigi/nostr-desktop-notifications/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/b290b06...v1.2.0
 [1.1.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/844baae...b290b06
