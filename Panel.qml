@@ -354,7 +354,7 @@ Panel {
             textFormat: Text.PlainText
             width: parent.width
             wrapMode: Text.WordWrap
-            text: "Enter your npub to follow your notifications. It's your public, read-only key — nothing here can sign or send on your behalf."
+            text: "Enter your public npub, NIP-05 address or domain. Only the public key is saved for this identity."
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.75)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.body
@@ -363,13 +363,15 @@ Panel {
           TextField {
             id: setupField
             width: parent.width
-            placeholderText: "npub1…"
+            placeholderText: "npub1… or name@example.com"
+            enabled: !client.lookingUp
             foreground: root.bar ? root.bar.foreground : Color.popups.text
             onAccepted: client.configure(text)
           }
 
           Button {
-            text: "Connect"
+            text: client.lookingUp ? "Looking up…" : "Connect"
+            enabled: !client.lookingUp
             foreground: root.bar ? root.bar.foreground : Color.popups.text
             onClicked: client.configure(setupField.text)
           }
@@ -381,7 +383,7 @@ Panel {
           width: parent.width
           wrapMode: Text.WordWrap
           text: client.synced
-            ? "No notifications yet. Zaps, replies, reposts and reactions will appear here as they arrive."
+            ? "No notifications yet."
             : "Loading your notifications…"
           color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.6)
           font.family: root.bar ? root.bar.fontFamily : Style.font.family

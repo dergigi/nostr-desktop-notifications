@@ -194,13 +194,35 @@ Item {
 
   // ---------- Identity + relay discovery ----------
 
-  // configure(npubString): validate, resolve the author's relay list, connect.
-  function configure(input) {
-    var hex = Nostr.npubToHex(input || "")
-    if (hex === "") {
-      root.error = "That doesn't look like a valid npub"
-      return
+  readonly property bool lookingUp: lookup.running
+  Process {
+    id: lookup
+    property string name
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        if (root.pubkey !== "") return
+        var key = text.endsWith("\n200") ? Nostr.nip05Key(text.slice(0, -4), lookup.name) : ""
+        if (key) root.connectKey(key)
+        else root.error = "Could not resolve this NIP-05 address"
+      }
     }
+  }
+
+  function configure(input) {
+    if (lookup.running) return
+    var hex = Nostr.npubToHex(input)
+    if (hex) { root.connectKey(hex); return }
+    var request = Nostr.nip05Request(input)
+    if (!request) { root.error = "Enter an npub or NIP-05 address"; return }
+    root.error = ""
+    lookup.name = request.name
+    lookup.command = ["curl", "-q", "-fs", "--max-time", "8", "--max-filesize", "262144",
+                      "--write-out", "\n%{http_code}", "--", request.url]
+    lookup.running = true
+  }
+
+  function connectKey(hex) {
     root.error = ""
     root.npub = Nostr.hexToNpub(hex)
     root.pubkey = hex

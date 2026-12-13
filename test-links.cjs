@@ -18,3 +18,13 @@ for (const type of ["reaction", "repost", "zap"])
 assert.equal(Nostr.eventUrl("native", "invalid"), "")
 root.clientName = "primal"
 assert.equal(url({ ...n, type: "reply" }), "https://primal.net/e/" + pointer)
+
+assert.equal(Nostr.nip05Request("EXAMPLE.org").url, "https://example.org/.well-known/nostr.json?name=_")
+assert.equal(Nostr.nip05Request("alice@example.org").name, "alice")
+for (const input of ["nsec1secret", "https://example.org", "alice@localhost", "127.0.0.1", "example.org/path", "example.org:8080", "alice@example..org"])
+  assert.equal(Nostr.nip05Request(input), null)
+const profile = JSON.stringify({names: {alice: id, _: parent}})
+assert.equal(Nostr.nip05Key(profile, "alice"), id)
+assert.equal(Nostr.nip05Key(profile, "_"), parent)
+assert.equal(Nostr.nip05Key(profile, "bob"), "")
+assert.equal(Nostr.nip05Key("invalid", "_"), "")

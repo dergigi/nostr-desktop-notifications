@@ -22,6 +22,27 @@ var FALLBACK_RELAYS = [
 function bootstrapRelays() { return BOOTSTRAP_RELAYS.slice() }
 function fallbackRelays() { return FALLBACK_RELAYS.slice() }
 
+// A bare domain is shorthand for the "_" entry. Only accept DNS names.
+function nip05Request(input) {
+  var match = /^(?:([a-z0-9._-]{1,64})@)?([a-z0-9.-]{3,253})$/.exec(String(input).trim().toLowerCase())
+  if (!match) return null
+  var labels = match[2].split(".")
+  if (labels.length < 2 || !/^[a-z][a-z0-9-]+$/.test(labels[labels.length - 1])) return null
+  for (var i = 0; i < labels.length; i++)
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(labels[i])) return null
+  var name = match[1] || "_"
+  return { name: name, url: "https://" + match[2] + "/.well-known/nostr.json?name=" + name }
+}
+
+function nip05Key(text, name) {
+  try {
+    var names = JSON.parse(text).names
+    if (!names || !Object.prototype.hasOwnProperty.call(names, name)) return ""
+    var key = names[name]
+    return typeof key === "string" && /^[a-f0-9]{64}$/i.test(key) ? key.toLowerCase() : ""
+  } catch (e) { return "" }
+}
+
 function polymod(values) {
   var GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3]
   var chk = 1
