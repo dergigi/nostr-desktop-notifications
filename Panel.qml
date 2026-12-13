@@ -14,8 +14,8 @@ import "Nostr.js" as Nostr
 // (this item is always loaded by the bar widget's Loader).
 Panel {
   id: root
-  moduleName: "io.github.barrydeen.omastr"
-  ipcTarget: "io.github.barrydeen.omastr"
+  moduleName: "io.github.dergigi.nostr-desktop-notifications"
+  ipcTarget: "io.github.dergigi.nostr-desktop-notifications"
 
   property var anchorItem: null
   property var hostWidget: null
@@ -75,7 +75,7 @@ Panel {
   }
 
   IpcHandler {
-    target: "io.github.barrydeen.omastr.debug"
+    target: "io.github.dergigi.nostr-desktop-notifications.debug"
 
     function status(): void { root.debugStatus() }
     function settings(): void { root.showSettings = !root.showSettings }

@@ -7,6 +7,10 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin now uses `io.github.dergigi.nostr-desktop-notifications` and stores its preferences and avatar cache separately from Omastr. Existing users should follow the [1.x migration instructions](README.md#upgrade-from-1x).
+
 ## [1.3.0] - 2026-12-13
 
 ### Added

@@ -6,7 +6,7 @@ import qs.Ui
 // the feed popup (Panel.qml, kept loaded so the relay sockets stay up).
 BarWidget {
   id: root
-  moduleName: "io.github.barrydeen.omastr"
+  moduleName: "io.github.dergigi.nostr-desktop-notifications"
 
   property string barIcon: panelLoader.item ? panelLoader.item.barIcon : "feather"
   property bool hasUnread: panelLoader.item ? panelLoader.item.hasUnread : false

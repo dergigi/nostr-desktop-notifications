@@ -5,7 +5,7 @@ import "Nostr.js" as Nostr
 import "ClientIcons.js" as ClientIcons
 
 // Feed engine for the Nostr bar plugin. Owns the persisted identity + client
-// preference (~/.local/state/omarchy/settings/nostr-notifications.json), the
+// preference (~/.local/state/omarchy/settings/nostr-desktop-notifications.json), the
 // relay connections (Relay.qml delegates mounted by Panel.qml's Repeater), the
 // categorized notification list, the kind-0 profile / parent-event side
 // fetches, and the desktop-notification fan-out. Visual-free; Panel.qml and
@@ -36,8 +36,8 @@ Item {
   property var fetchedEvents: ({})        // parent event id -> {author, kind, content}
   readonly property bool hasUnread: notifications.some(n => n.created > root.lastRead)
 
-  readonly property string statePath: Quickshell.env("HOME") + "/.local/state/omarchy/settings/nostr-notifications.json"
-  readonly property string avatarDir: Quickshell.env("HOME") + "/.cache/omarchy/nostr/avatars"
+  readonly property string statePath: Quickshell.env("HOME") + "/.local/state/omarchy/settings/nostr-desktop-notifications.json"
+  readonly property string avatarDir: Quickshell.env("HOME") + "/.cache/omarchy/nostr-desktop-notifications/avatars"
 
   readonly property string subOutbox: "omn_outbox"
   readonly property string subFeed: "omn_feed"
@@ -180,7 +180,7 @@ Item {
       blocked: root.blockedAuthors
     }, null, 2)
     saveProc.command = ["bash", "-c",
-      "mkdir -p \"$HOME/.local/state/omarchy/settings\" && printf '%s' \"$1\" > \"$HOME/.local/state/omarchy/settings/nostr-notifications.json\"",
+      "mkdir -p \"$HOME/.local/state/omarchy/settings\" && printf '%s' \"$1\" > \"$HOME/.local/state/omarchy/settings/nostr-desktop-notifications.json\"",
       "nostr-state", payload]
     if (saveProc.running) saveProc.running = false
     saveProc.running = true
