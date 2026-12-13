@@ -5,6 +5,7 @@ import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Nostr.js" as Nostr
 
@@ -208,7 +209,7 @@ Panel {
         anchors.verticalCenter: parent.verticalCenter
         text: "←"
         tooltipText: "Back"
-        foreground: root.bar ? root.bar.foreground : Color.popups.text
+        foreground: root.bar ? root.barForeground : Commons.Color.popups.text
         onClicked: root.showSettings = false
       }
 
@@ -258,7 +259,7 @@ Panel {
           radius: width / 2
           color: "transparent"
           border.width: 1
-          border.color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.2)
+          border.color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.2)
         }
 
         Rectangle {
@@ -285,7 +286,7 @@ Panel {
           text: root.showSettings ? "Settings" : (client.pubkey !== "" ? root.authorName(client.pubkey) : "Nostr")
           width: parent.width
           elide: Text.ElideRight
-          color: root.bar ? root.bar.foreground : Color.popups.text
+          color: root.bar ? root.barForeground : Commons.Color.popups.text
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.title
           font.bold: true
@@ -298,7 +299,7 @@ Panel {
                   : (root.showSettings ? statusLine() : client.npub)
           width: parent.width
           elide: client.error === "" && !root.showSettings ? Text.ElideMiddle : Text.ElideRight
-          color: client.error !== "" ? Color.urgent : Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.6)
+          color: client.error !== "" ? Commons.Color.urgent : Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.6)
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.body
         }
@@ -311,7 +312,7 @@ Panel {
         anchors.verticalCenter: parent.verticalCenter
         text: "⚙"
         tooltipText: "Settings"
-        foreground: root.bar ? root.bar.foreground : Color.popups.text
+        foreground: root.bar ? root.barForeground : Commons.Color.popups.text
         onClicked: root.showSettings = true
       }
     }
@@ -355,7 +356,7 @@ Panel {
             width: parent.width
             wrapMode: Text.WordWrap
             text: "Enter your public npub, NIP-05 address or domain. Only the public key is saved for this identity."
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.75)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.75)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.body
           }
@@ -365,14 +366,14 @@ Panel {
             width: parent.width
             placeholderText: "npub1… or name@example.com"
             enabled: !client.lookingUp
-            foreground: root.bar ? root.bar.foreground : Color.popups.text
+            foreground: root.bar ? root.barForeground : Commons.Color.popups.text
             onAccepted: client.configure(text)
           }
 
           Button {
             text: client.lookingUp ? "Looking up…" : "Connect"
             enabled: !client.lookingUp
-            foreground: root.bar ? root.bar.foreground : Color.popups.text
+            foreground: root.bar ? root.barForeground : Commons.Color.popups.text
             onClicked: client.configure(setupField.text)
           }
         }
@@ -385,7 +386,7 @@ Panel {
           text: client.synced
             ? "No notifications yet."
             : "Loading your notifications…"
-          color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.6)
+          color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.6)
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.body
         }
@@ -419,7 +420,7 @@ Panel {
               anchors.left: parent.left
               anchors.top: parent.top
               anchors.topMargin: Style.space(12)
-              color: Color.accent
+              color: Commons.Color.accent
             }
 
             Item {
@@ -481,7 +482,7 @@ Panel {
                   radius: width / 2
                   color: "transparent"
                   border.width: 1
-                  border.color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.2)
+                  border.color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.2)
                 }
 
                 Rectangle {
@@ -500,7 +501,7 @@ Panel {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 text: Nostr.timeAgo(modelData.created, root.clockNow.getTime() / 1000)
-                color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.55)
+                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.55)
                 font.family: root.bar ? root.bar.fontFamily : Style.font.family
                 font.pixelSize: Style.font.body
               }
@@ -521,7 +522,7 @@ Panel {
                     textFormat: Text.PlainText
                     id: rowName
                     text: root.authorName(modelData.author)
-                    color: root.bar ? root.bar.foreground : Color.popups.text
+                    color: root.bar ? root.barForeground : Commons.Color.popups.text
                     font.family: root.bar ? root.bar.fontFamily : Style.font.family
                     font.pixelSize: Style.font.body
                     font.bold: true
@@ -531,6 +532,7 @@ Panel {
 
                   Rectangle {
                     id: rowChip
+                    width: rowChipLabel.implicitWidth
                     height: rowChipLabel.implicitHeight + Style.space(4)
                     radius: height / 2
                     color: Util.alpha(root.typeColor(modelData.type), 0.16)
@@ -561,7 +563,7 @@ Panel {
                 anchors.topMargin: Style.space(2)
                 visible: modelData.detail !== ""
                 text: modelData.detail
-                color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.7)
+                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.7)
                 font.family: root.bar ? root.bar.fontFamily : Style.font.family
                 font.pixelSize: Style.font.body
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -579,7 +581,7 @@ Panel {
                 anchors.topMargin: Style.space(2)
                 visible: row.contextNote !== ""
                 text: row.contextNote
-                color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
+                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
                 font.family: root.bar ? root.bar.fontFamily : Style.font.family
                 font.pixelSize: Style.font.body
                 font.italic: true
@@ -592,8 +594,8 @@ Panel {
               // with a play overlay (muted until played).
               Rectangle {
                 id: rowMedia
-                readonly property bool isImage: modelData.media && modelData.media.type === "image"
-                readonly property bool isVideo: modelData.media && modelData.media.type === "video"
+                readonly property bool isImage: !!modelData.media && modelData.media.type === "image"
+                readonly property bool isVideo: !!modelData.media && modelData.media.type === "video"
                 visible: isImage || isVideo
                 anchors.left: rowNameRow.left
                 anchors.top: rowContext.visible ? rowContext.bottom
@@ -604,8 +606,8 @@ Panel {
                 radius: Style.space(8)
                 clip: true
                 border.width: 1
-                border.color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.15)
-                color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.06)
+                border.color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.15)
+                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.06)
 
                 Image {
                   anchors.fill: parent
@@ -668,7 +670,7 @@ Panel {
           Text {
             textFormat: Text.PlainText
             text: "CLIENT"
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.caption
             font.bold: true
@@ -679,7 +681,7 @@ Panel {
             label: "Open in"
             value: client.clientName
             options: Nostr.clientOptions()
-            foreground: root.bar ? root.bar.foreground : Color.popups.text
+            foreground: root.bar ? root.barForeground : Commons.Color.popups.text
             onChanged: function(value) { client.setClientName(value) }
           }
 
@@ -688,7 +690,7 @@ Panel {
             width: parent.width
             wrapMode: Text.WordWrap
             text: "Default app opens nostr: links in your desktop’s Nostr client."
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -698,7 +700,7 @@ Panel {
             active: root.opened && root.showSettings && client.pubkey !== ""
             sourceComponent: IconPicker {
               selection: client.barIcon
-              foreground: root.bar ? root.bar.foreground : Color.popups.text
+              foreground: root.bar ? root.barForeground : Commons.Color.popups.text
               onChosen: function(iconId) {
                 if (client.barIcon === iconId) return
                 client.barIcon = iconId
@@ -712,7 +714,7 @@ Panel {
           Text {
             textFormat: Text.PlainText
             text: "NOTIFICATIONS"
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.caption
             font.bold: true
@@ -736,7 +738,7 @@ Panel {
                 width: parent.width
                 label: modelData.label
                 checked: client.isGroupEnabled(modelData.group)
-                foreground: root.bar ? root.bar.foreground : Color.popups.text
+                foreground: root.bar ? root.barForeground : Commons.Color.popups.text
                 onClicked: client.setGroupEnabled(modelData.group, !checked)
               }
             }
@@ -747,7 +749,7 @@ Panel {
           Text {
             textFormat: Text.PlainText
             text: "BLOCKED"
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.caption
             font.bold: true
@@ -757,13 +759,13 @@ Panel {
             id: blockField
             width: parent.width
             placeholderText: "npub1… or hex"
-            foreground: root.bar ? root.bar.foreground : Color.popups.text
+            foreground: root.bar ? root.barForeground : Commons.Color.popups.text
             onAccepted: { if (client.addBlocked(text)) text = "" }
           }
 
           Button {
             text: "Block"
-            foreground: root.bar ? root.bar.foreground : Color.popups.text
+            foreground: root.bar ? root.barForeground : Commons.Color.popups.text
             onClicked: { if (client.addBlocked(blockField.text)) blockField.text = "" }
           }
 
@@ -787,7 +789,7 @@ Panel {
                   verticalAlignment: Text.AlignVCenter
                   height: unblockButton.height
                   text: Nostr.shortHex(modelData)
-                  color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.65)
+                  color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.65)
                   font.family: root.bar ? root.bar.fontFamily : Style.font.family
                   font.pixelSize: Style.font.bodySmall
                 }
@@ -796,7 +798,7 @@ Panel {
                   id: unblockButton
                   text: "✕"
                   tooltipText: "Unblock"
-                  foreground: root.bar ? root.bar.foreground : Color.popups.text
+                  foreground: root.bar ? root.barForeground : Commons.Color.popups.text
                   onClicked: client.removeBlocked(modelData)
                 }
               }
@@ -808,7 +810,7 @@ Panel {
             width: parent.width
             wrapMode: Text.WordWrap
             text: "Public NIP-51 mutes apply automatically; this list covers the rest."
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -818,7 +820,7 @@ Panel {
           Text {
             textFormat: Text.PlainText
             text: "ACCOUNT"
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.caption
             font.bold: true
@@ -829,7 +831,7 @@ Panel {
             width: parent.width
             elide: Text.ElideMiddle
             text: client.npub
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.65)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.65)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -837,7 +839,7 @@ Panel {
           Button {
             text: root.confirmDisconnect ? "Confirm disconnect" : "Disconnect"
             tooltipText: "Forget this npub"
-            foreground: root.confirmDisconnect ? Color.urgent : (root.bar ? root.bar.foreground : Color.popups.text)
+            foreground: root.confirmDisconnect ? Commons.Color.urgent : (root.bar ? root.barForeground : Commons.Color.popups.text)
             onClicked: {
               if (root.confirmDisconnect) {
                 root.confirmDisconnect = false
@@ -855,7 +857,7 @@ Panel {
             width: parent.width
             wrapMode: Text.WordWrap
             text: "This plugin is read-only — it never signs or publishes."
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -865,7 +867,7 @@ Panel {
           Text {
             textFormat: Text.PlainText
             text: "RELAYS (NIP-65)"
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.caption
             font.bold: true
@@ -874,7 +876,7 @@ Panel {
           Text {
             textFormat: Text.PlainText
             text: "Read (inbox) — feed"
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.45)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.45)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -892,7 +894,7 @@ Panel {
                 width: parent.width
                 elide: Text.ElideMiddle
                 text: "•  " + modelData.replace("wss://", "").replace("ws://", "")
-                color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.65)
+                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.65)
                 font.family: root.bar ? root.bar.fontFamily : Style.font.family
                 font.pixelSize: Style.font.bodySmall
               }
@@ -902,7 +904,7 @@ Panel {
           Text {
             textFormat: Text.PlainText
             text: "Write (outbox) — mutes"
-            color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.45)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.45)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -920,7 +922,7 @@ Panel {
                 width: parent.width
                 elide: Text.ElideMiddle
                 text: "•  " + modelData.replace("wss://", "").replace("ws://", "")
-                color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.65)
+                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.65)
                 font.family: root.bar ? root.bar.fontFamily : Style.font.family
                 font.pixelSize: Style.font.bodySmall
               }

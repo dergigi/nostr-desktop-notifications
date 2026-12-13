@@ -11,6 +11,10 @@ and [Semantic Versioning](https://semver.org/).
 
 - The plugin now uses `io.github.dergigi.nostr-desktop-notifications` and stores its preferences and avatar cache separately from Omastr. Existing users should follow the [1.x migration instructions](README.md#upgrade-from-1x).
 
+### Fixed
+
+- Use Omarchy’s palette on Qt 6.12 and size the widget for vertical bars.
+
 ## [1.3.0] - 2026-12-13
 
 ### Added
