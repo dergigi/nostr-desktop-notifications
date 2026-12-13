@@ -7,6 +7,8 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-13
+
 ### Added
 
 - Choose **njump.to** under **Open in** for panel rows and desktop alerts.
@@ -44,6 +46,7 @@ and [Semantic Versioning](https://semver.org/).
 - Give bar icons explicit dimensions so they remain visible.
 - Keep subscriptions open to new events after the initial sync.
 
-[Unreleased]: https://github.com/dergigi/nostr-desktop-notifications/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/dergigi/nostr-desktop-notifications/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/b290b06...v1.2.0
 [1.1.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/844baae...b290b06

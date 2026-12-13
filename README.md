@@ -1,7 +1,8 @@
 # Nostr Desktop Notifications
 
 A read-only [Omarchy](https://omarchy.org/) bar plugin for Nostr replies and
-mentions. A small dot marks unread activity. Click a notification to open the
+mentions. The icon turns colorful for unread activity and grayscale when
+you’re caught up. Click a notification to open the
 conversation in your desktop’s default Nostr app.
 
 This is a fork of [Omastr](https://github.com/barrydeen/omastr). It keeps the
@@ -15,7 +16,7 @@ omarchy pkg add qt6-websockets qt6-multimedia-ffmpeg qt6-svg curl
 omarchy plugin add https://github.com/dergigi/nostr-desktop-notifications.git --enable
 ```
 
-Click the blue feather. Enter an npub, a NIP-05 address such as
+Click the feather. Enter an npub, a NIP-05 address such as
 `alice@example.com`, or a bare domain. A domain uses the `_` entry. The plugin
 resolves the address once over HTTPS and saves the public key locally.
 It never needs a signer or private key.
@@ -29,8 +30,9 @@ It never needs a signer or private key.
 - Open the gear menu and choose a logo under **Bar icon**. Hover to see
   client names. Feather is the default, with the generic Nostr ostrich next
   to it. All 34 choices are bundled locally.
-- **Open in** controls where links open. Changing the bar icon leaves this
-  setting alone.
+- **Open in** defaults to your native app. Select **njump.to** to open
+  events in the browser through the njump gateway. The icon is independent
+  of this setting.
 - Replies and mentions start enabled. The gear menu has separate switches
   for replies, mentions, reposts, reactions and zaps. Existing settings take precedence.
 
@@ -52,6 +54,7 @@ Notification avatars are cached in `~/.cache/omarchy/nostr/avatars/`.
 ```sh
 node test-links.cjs
 node test-icons.cjs
+QT_QUICK_BACKEND=rhi QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests
 omarchy plugin validate "$PWD"
 omarchy agent look plugin "$PWD"
 ```
