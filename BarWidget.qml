@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Effects
+import QtQuick.Controls.impl as ControlsImpl
 import qs.Commons
 import qs.Ui
 
@@ -9,6 +9,7 @@ BarWidget {
   id: root
   moduleName: "io.github.barrydeen.omastr"
 
+  property bool genericIcon: panelLoader.item ? panelLoader.item.genericIcon : false
   readonly property int unread: panelLoader.item ? panelLoader.item.unreadCount : 0
 
   function injectPanel() {
@@ -69,19 +70,15 @@ BarWidget {
     slotSize: Style.bar.iconSlot
     tooltipText: "Nostr"
 
-    // 8-bit nostr mark (erikhodl/nostr-8bit-icons), tinted to the bar's
-    // foreground so it tracks the active theme.
+    // The icon loader measures its child before assigning a canvas size.
     iconComponent: Component {
-      Image {
-        anchors.fill: parent
-        source: "icons/nostr_basic.png"
+      ControlsImpl.IconImage {
+        width: button.opticalSize
+        height: width
+        sourceSize: Qt.size(64, 64)
+        source: root.genericIcon ? "icons/nostr_basic.png" : "icons/feather.svg"
+        color: root.genericIcon ? button.foreground : "transparent"
         fillMode: Image.PreserveAspectFit
-        layer.enabled: true
-        layer.smooth: true
-        layer.effect: MultiEffect {
-          colorization: 1
-          colorizationColor: button.foreground
-        }
       }
     }
 

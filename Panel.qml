@@ -20,6 +20,7 @@ Panel {
   property var anchorItem: null
   property var hostWidget: null
   readonly property var barIdentity: hostWidget || root
+  readonly property bool genericIcon: client.genericIcon
   readonly property int unreadCount: client.unreadCount
 
   function open() {
@@ -688,6 +689,17 @@ Panel {
             color: Util.alpha(root.bar ? root.bar.foreground : Color.popups.text, 0.5)
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
+          }
+
+          Toggle {
+            width: parent.width
+            label: "Use generic Nostr icon"
+            checked: client.genericIcon
+            foreground: root.bar ? root.bar.foreground : Color.popups.text
+            onClicked: {
+              client.genericIcon = !client.genericIcon
+              client.saveState()
+            }
           }
 
           PanelSeparator { width: parent.width }
