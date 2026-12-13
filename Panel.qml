@@ -53,6 +53,10 @@ Panel {
   // wipes the identity on its own.
   property bool confirmDisconnect: false
   property bool showSettings: false
+  onShowSettingsChanged: {
+    notifScroll.contentY = notifScroll.originY
+    if (opened) Qt.callLater(function() { panel.focusTarget.forceActiveFocus() })
+  }
   Timer {
     id: disconnectResetTimer
     interval: 3000
@@ -191,7 +195,7 @@ Panel {
     owner: root.barIdentity
     bar: root.bar
     open: root.opened
-    focusTarget: client.pubkey === "" ? setupField : notifScroll
+    focusTarget: client.pubkey === "" ? setupField : (feed.visible ? feed : notifScroll)
     contentWidth: panel.fittedContentWidth(Style.space(380))
     contentHeight: panel.cappedContentHeight(client.pubkey === "" ? Style.space(220) : Style.space(560))
 
@@ -325,15 +329,295 @@ Panel {
       anchors.topMargin: Style.space(10)
     }
 
-    // ---------- Scrolling body: setup or feed ----------
+    NotificationFeed {
+      id: feed
+      WheelScroll { flickable: feed }
+      anchors.fill: notifScroll
+      visible: client.pubkey !== "" && !root.showSettings && client.notifications.length > 0
+      events: root.opened ? client.notifications : []
+      spacing: Style.space(10)
+
+      delegate: Item {
+        id: row
+        required property var entry
+        readonly property var modelData: entry
+
+        readonly property var profile: client.profiles[modelData.author]
+        readonly property bool unread: modelData.created > client.lastRead
+        readonly property string contextNote: root.composeContext(modelData)
+
+        width: feed.width - Style.space(8)
+        implicitHeight: rowContent.implicitHeight + Style.space(6)
+
+        MouseArea {
+          anchors.fill: parent
+          cursorShape: Qt.PointingHandCursor
+          onClicked: client.openNotification(row.modelData)
+        }
+
+        Rectangle {
+          visible: row.unread
+          width: Style.space(5)
+          height: width
+          radius: width / 2
+          anchors.left: parent.left
+          anchors.top: parent.top
+          anchors.topMargin: Style.space(12)
+          color: Commons.Color.accent
+        }
+
+        Item {
+          id: rowContent
+          anchors.left: parent.left
+          anchors.leftMargin: Style.space(10)
+          anchors.right: parent.right
+          anchors.top: parent.top
+          implicitHeight: Math.max(rowAvatar.height,
+            rowMedia.visible ? rowMedia.y + rowMedia.height
+              : (rowContext.visible ? rowContext.y + rowContext.implicitHeight
+                : (rowDetail.visible ? rowDetail.y + rowDetail.implicitHeight
+                                     : rowNameRow.y + rowNameRow.implicitHeight)))
+
+          // Circular avatar, falling back to a colored initial. The
+          // picture is round-masked via OpacityMask because Item clip
+          // is rectangular.
+          Item {
+            id: rowAvatar
+            width: Style.space(36)
+            height: Style.space(36)
+
+            Rectangle {
+              anchors.fill: parent
+              radius: width / 2
+              color: Qt.hsla((parseInt(modelData.author.substring(0, 2), 16) % 360) / 360, 0.35, 0.32, 1.0)
+            }
+
+            Text {
+              textFormat: Text.PlainText
+              anchors.centerIn: parent
+              visible: rowImage.status !== Image.Ready
+              text: root.authorName(modelData.author).charAt(0).toUpperCase()
+              color: "white"
+              opacity: 0.85
+              font.family: root.bar ? root.bar.fontFamily : Style.font.family
+              font.pixelSize: Style.font.title
+              font.bold: true
+            }
+
+            Image {
+              id: rowImage
+              anchors.fill: parent
+              visible: status === Image.Ready
+              source: row.profile ? row.profile.picture : ""
+              sourceSize.width: Style.space(72)
+              sourceSize.height: Style.space(72)
+              fillMode: Image.PreserveAspectCrop
+              layer.enabled: true
+              layer.smooth: true
+              layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: avatarMask
+              }
+            }
+
+            Rectangle {
+              anchors.fill: parent
+              radius: width / 2
+              color: "transparent"
+              border.width: 1
+              border.color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.2)
+            }
+
+            Rectangle {
+              id: avatarMask
+              layer.enabled: true
+              width: rowAvatar.width
+              height: rowAvatar.height
+              radius: width / 2
+              visible: false
+            }
+          }
+
+          Text {
+            textFormat: Text.PlainText
+            id: rowTime
+            anchors.right: parent.right
+            anchors.top: parent.top
+            text: Nostr.timeAgo(modelData.created, root.clockNow.getTime() / 1000)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.55)
+            font.family: root.bar ? root.bar.fontFamily : Style.font.family
+            font.pixelSize: Style.font.body
+          }
+
+          Item {
+            id: rowNameRow
+            anchors.left: rowAvatar.right
+            anchors.leftMargin: Style.space(10)
+            anchors.right: rowTime.left
+            anchors.rightMargin: Style.space(8)
+            anchors.top: parent.top
+            height: rowName.implicitHeight
+
+            Row {
+              spacing: Style.space(6)
+
+              Text {
+                textFormat: Text.PlainText
+                id: rowName
+                text: root.authorName(modelData.author)
+                color: root.bar ? root.barForeground : Commons.Color.popups.text
+                font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                font.pixelSize: Style.font.body
+                font.bold: true
+                elide: Text.ElideRight
+                width: Math.min(implicitWidth, rowNameRow.width - rowChip.width - Style.space(6))
+              }
+
+              Rectangle {
+                id: rowChip
+                width: rowChipLabel.implicitWidth
+                height: rowChipLabel.implicitHeight + Style.space(4)
+                radius: height / 2
+                color: Util.alpha(root.typeColor(modelData.type), 0.16)
+                border.width: 1
+                border.color: Util.alpha(root.typeColor(modelData.type), 0.45)
+
+                Text {
+                  textFormat: Text.PlainText
+                  id: rowChipLabel
+                  anchors.centerIn: parent
+                  leftPadding: Style.space(7)
+                  rightPadding: Style.space(7)
+                  text: root.typeIcon(modelData.type) + " " + root.typeLabel(modelData.type)
+                  color: root.typeColor(modelData.type)
+                  font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                  font.pixelSize: Style.font.bodySmall
+                }
+              }
+            }
+          }
+
+          Text {
+            textFormat: Text.PlainText
+            id: rowDetail
+            anchors.left: rowNameRow.left
+            anchors.right: parent.right
+            anchors.top: rowNameRow.bottom
+            anchors.topMargin: Style.space(2)
+            visible: modelData.detail !== ""
+            text: modelData.detail
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.7)
+            font.family: root.bar ? root.bar.fontFamily : Style.font.family
+            font.pixelSize: Style.font.body
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            maximumLineCount: 3
+            elide: Text.ElideRight
+          }
+
+          // Quoted parent note, in italics instead of an arrow prefix.
+          Text {
+            textFormat: Text.PlainText
+            id: rowContext
+            anchors.left: rowNameRow.left
+            anchors.right: parent.right
+            anchors.top: rowDetail.visible ? rowDetail.bottom : rowNameRow.bottom
+            anchors.topMargin: Style.space(2)
+            visible: row.contextNote !== ""
+            text: row.contextNote
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
+            font.family: root.bar ? root.bar.fontFamily : Style.font.family
+            font.pixelSize: Style.font.body
+            font.italic: true
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            maximumLineCount: 2
+            elide: Text.ElideRight
+          }
+
+          // Inline media: images render directly; videos load paused
+          // with a play overlay (muted until played).
+          Rectangle {
+            id: rowMedia
+            readonly property bool isImage: !!modelData.media && modelData.media.type === "image"
+            readonly property bool isVideo: !!modelData.media && modelData.media.type === "video"
+            visible: isImage || isVideo
+            anchors.left: rowNameRow.left
+            anchors.top: rowContext.visible ? rowContext.bottom
+                                            : (rowDetail.visible ? rowDetail.bottom : rowNameRow.bottom)
+            anchors.topMargin: Style.space(4)
+            width: Style.space(240)
+            height: visible ? Style.space(150) : 0
+            radius: Style.space(8)
+            clip: true
+            border.width: 1
+            border.color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.15)
+            color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.06)
+
+            Image {
+              anchors.fill: parent
+              visible: rowMedia.isImage
+              source: rowMedia.isImage ? modelData.media.url : ""
+              sourceSize.width: Style.space(480)
+              sourceSize.height: Style.space(300)
+              fillMode: Image.PreserveAspectCrop
+            }
+
+            Loader {
+              id: player
+              anchors.fill: parent
+              active: rowMedia.isVideo && feed.visible
+              sourceComponent: Video {
+                source: row.modelData.media.url
+                muted: true
+                Component.onCompleted: pause()
+              }
+            }
+
+            Rectangle {
+              anchors.centerIn: parent
+              visible: rowMedia.isVideo
+              opacity: player.item && player.item.playbackState === Video.PlayingState ? 0.0 : 1.0
+              Behavior on opacity { NumberAnimation { duration: 120 } }
+              width: Style.space(36)
+              height: width
+              radius: width / 2
+              color: Util.alpha("#000000", 0.55)
+
+              Text {
+                textFormat: Text.PlainText
+                anchors.centerIn: parent
+                text: "▶"
+                color: "white"
+                font.pixelSize: Style.font.body
+              }
+            }
+
+            MouseArea {
+              anchors.fill: parent
+              cursorShape: Qt.PointingHandCursor
+              onClicked: {
+                if (player.item)
+                  player.item.playbackState === Video.PlayingState ? player.item.pause() : player.item.play()
+                else
+                  client.openNotification(row.modelData)
+              }
+            }
+          }
+        }
+      }
+    }
+
     Flickable {
       id: notifScroll
+      visible: !feed.visible
       width: parent.width
       anchors.top: headerSep.visible ? headerSep.bottom : header.bottom
       anchors.topMargin: Style.space(10)
       anchors.bottom: parent.bottom
       anchors.bottomMargin: Style.space(8)
       contentWidth: width
+      flickableDirection: Flickable.VerticalFlick
+      ScrollBar.vertical: ScrollBar {}
+      WheelScroll { flickable: notifScroll }
       contentHeight: bodyCol.implicitHeight
       clip: true
       boundsBehavior: Flickable.StopAtBounds
@@ -342,7 +626,7 @@ Panel {
 
       Column {
         id: bodyCol
-        width: notifScroll.width
+        width: notifScroll.width - Style.space(8)
         spacing: Style.space(10)
 
         // Setup
@@ -389,276 +673,6 @@ Panel {
           color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.6)
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.body
-        }
-
-        Repeater {
-          model: (client.pubkey === "" || root.showSettings) ? [] : client.notifications
-
-          Item {
-            id: row
-            required property var modelData
-            required property int index
-
-            readonly property var profile: client.profiles[modelData.author]
-            readonly property bool unread: modelData.created > client.lastRead
-            readonly property string contextNote: root.composeContext(modelData)
-
-            width: parent.width
-            implicitHeight: rowContent.implicitHeight + Style.space(6)
-
-            MouseArea {
-              anchors.fill: parent
-              cursorShape: Qt.PointingHandCursor
-              onClicked: client.openNotification(row.modelData)
-            }
-
-            Rectangle {
-              visible: row.unread
-              width: Style.space(5)
-              height: width
-              radius: width / 2
-              anchors.left: parent.left
-              anchors.top: parent.top
-              anchors.topMargin: Style.space(12)
-              color: Commons.Color.accent
-            }
-
-            Item {
-              id: rowContent
-              anchors.left: parent.left
-              anchors.leftMargin: Style.space(10)
-              anchors.right: parent.right
-              anchors.top: parent.top
-              implicitHeight: Math.max(rowAvatar.height,
-                rowMedia.visible ? rowMedia.y + rowMedia.height
-                  : (rowContext.visible ? rowContext.y + rowContext.implicitHeight
-                    : (rowDetail.visible ? rowDetail.y + rowDetail.implicitHeight
-                                         : rowNameRow.y + rowNameRow.implicitHeight)))
-
-              // Circular avatar, falling back to a colored initial. The
-              // picture is round-masked via OpacityMask because Item clip
-              // is rectangular.
-              Item {
-                id: rowAvatar
-                width: Style.space(36)
-                height: Style.space(36)
-
-                Rectangle {
-                  anchors.fill: parent
-                  radius: width / 2
-                  color: Qt.hsla((parseInt(modelData.author.substring(0, 2), 16) % 360) / 360, 0.35, 0.32, 1.0)
-                }
-
-                Text {
-                  textFormat: Text.PlainText
-                  anchors.centerIn: parent
-                  visible: rowImage.status !== Image.Ready
-                  text: root.authorName(modelData.author).charAt(0).toUpperCase()
-                  color: "white"
-                  opacity: 0.85
-                  font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                  font.pixelSize: Style.font.title
-                  font.bold: true
-                }
-
-                Image {
-                  id: rowImage
-                  anchors.fill: parent
-                  visible: status === Image.Ready
-                  source: row.profile ? row.profile.picture : ""
-                  sourceSize.width: Style.space(72)
-                  sourceSize.height: Style.space(72)
-                  fillMode: Image.PreserveAspectCrop
-                  layer.enabled: true
-                  layer.smooth: true
-                  layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: avatarMask
-                  }
-                }
-
-                Rectangle {
-                  anchors.fill: parent
-                  radius: width / 2
-                  color: "transparent"
-                  border.width: 1
-                  border.color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.2)
-                }
-
-                Rectangle {
-                  id: avatarMask
-                  layer.enabled: true
-                  width: rowAvatar.width
-                  height: rowAvatar.height
-                  radius: width / 2
-                  visible: false
-                }
-              }
-
-              Text {
-                textFormat: Text.PlainText
-                id: rowTime
-                anchors.right: parent.right
-                anchors.top: parent.top
-                text: Nostr.timeAgo(modelData.created, root.clockNow.getTime() / 1000)
-                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.55)
-                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                font.pixelSize: Style.font.body
-              }
-
-              Item {
-                id: rowNameRow
-                anchors.left: rowAvatar.right
-                anchors.leftMargin: Style.space(10)
-                anchors.right: rowTime.left
-                anchors.rightMargin: Style.space(8)
-                anchors.top: parent.top
-                height: rowName.implicitHeight
-
-                Row {
-                  spacing: Style.space(6)
-
-                  Text {
-                    textFormat: Text.PlainText
-                    id: rowName
-                    text: root.authorName(modelData.author)
-                    color: root.bar ? root.barForeground : Commons.Color.popups.text
-                    font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                    font.pixelSize: Style.font.body
-                    font.bold: true
-                    elide: Text.ElideRight
-                    width: Math.min(implicitWidth, rowNameRow.width - rowChip.width - Style.space(6))
-                  }
-
-                  Rectangle {
-                    id: rowChip
-                    width: rowChipLabel.implicitWidth
-                    height: rowChipLabel.implicitHeight + Style.space(4)
-                    radius: height / 2
-                    color: Util.alpha(root.typeColor(modelData.type), 0.16)
-                    border.width: 1
-                    border.color: Util.alpha(root.typeColor(modelData.type), 0.45)
-
-                    Text {
-                      textFormat: Text.PlainText
-                      id: rowChipLabel
-                      anchors.centerIn: parent
-                      leftPadding: Style.space(7)
-                      rightPadding: Style.space(7)
-                      text: root.typeIcon(modelData.type) + " " + root.typeLabel(modelData.type)
-                      color: root.typeColor(modelData.type)
-                      font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                      font.pixelSize: Style.font.bodySmall
-                    }
-                  }
-                }
-              }
-
-              Text {
-                textFormat: Text.PlainText
-                id: rowDetail
-                anchors.left: rowNameRow.left
-                anchors.right: parent.right
-                anchors.top: rowNameRow.bottom
-                anchors.topMargin: Style.space(2)
-                visible: modelData.detail !== ""
-                text: modelData.detail
-                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.7)
-                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                font.pixelSize: Style.font.body
-                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                maximumLineCount: 3
-                elide: Text.ElideRight
-              }
-
-              // Quoted parent note, in italics instead of an arrow prefix.
-              Text {
-                textFormat: Text.PlainText
-                id: rowContext
-                anchors.left: rowNameRow.left
-                anchors.right: parent.right
-                anchors.top: rowDetail.visible ? rowDetail.bottom : rowNameRow.bottom
-                anchors.topMargin: Style.space(2)
-                visible: row.contextNote !== ""
-                text: row.contextNote
-                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.5)
-                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                font.pixelSize: Style.font.body
-                font.italic: true
-                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                maximumLineCount: 2
-                elide: Text.ElideRight
-              }
-
-              // Inline media: images render directly; videos load paused
-              // with a play overlay (muted until played).
-              Rectangle {
-                id: rowMedia
-                readonly property bool isImage: !!modelData.media && modelData.media.type === "image"
-                readonly property bool isVideo: !!modelData.media && modelData.media.type === "video"
-                visible: isImage || isVideo
-                anchors.left: rowNameRow.left
-                anchors.top: rowContext.visible ? rowContext.bottom
-                                                : (rowDetail.visible ? rowDetail.bottom : rowNameRow.bottom)
-                anchors.topMargin: Style.space(4)
-                width: Style.space(240)
-                height: visible ? Style.space(150) : 0
-                radius: Style.space(8)
-                clip: true
-                border.width: 1
-                border.color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.15)
-                color: Util.alpha(root.bar ? root.barForeground : Commons.Color.popups.text, 0.06)
-
-                Image {
-                  anchors.fill: parent
-                  visible: rowMedia.isImage
-                  source: rowMedia.isImage ? modelData.media.url : ""
-                  sourceSize.width: Style.space(480)
-                  sourceSize.height: Style.space(300)
-                  fillMode: Image.PreserveAspectCrop
-                }
-
-                Video {
-                  id: rowVideo
-                  anchors.fill: parent
-                  visible: rowMedia.isVideo
-                  source: rowMedia.isVideo ? modelData.media.url : ""
-                  muted: true
-                  Component.onCompleted: pause()
-                }
-
-                Rectangle {
-                  anchors.centerIn: parent
-                  visible: rowMedia.isVideo
-                  opacity: rowVideo.playbackState === Video.PlayingState ? 0.0 : 1.0
-                  Behavior on opacity { NumberAnimation { duration: 120 } }
-                  width: Style.space(36)
-                  height: width
-                  radius: width / 2
-                  color: Util.alpha("#000000", 0.55)
-
-                  Text {
-                    textFormat: Text.PlainText
-                    anchors.centerIn: parent
-                    text: "▶"
-                    color: "white"
-                    font.pixelSize: Style.font.body
-                  }
-                }
-
-                MouseArea {
-                  anchors.fill: parent
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: {
-                    if (rowMedia.isVideo)
-                      rowVideo.playbackState === Video.PlayingState ? rowVideo.pause() : rowVideo.play()
-                    else
-                      client.openNotification(row.modelData)
-                  }
-                }
-              }
-            }
-          }
         }
 
         // ---------- Settings view ----------
