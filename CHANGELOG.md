@@ -15,6 +15,10 @@ and [Semantic Versioning](https://semver.org/).
 
 - A reply can appear in the feed even if it arrived first as context for another note.
 
+### Removed
+
+- Removed the Fountain, Halo and Shosho logos because their redistribution terms were unclear. If you used one, the bar now shows the Feather icon.
+
 ## [2.0.0] - 2026-12-13
 
 ### Changed
