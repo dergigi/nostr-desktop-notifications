@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.dergigi.nostr-desktop-notifications",
   "name": "Nostr Desktop Notifications",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": "dergigi, barrydeen",
   "license": "MIT",
   "description": "Read Nostr replies and mentions in the Omarchy bar. Open conversations in your preferred Nostr app.",

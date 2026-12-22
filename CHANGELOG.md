@@ -7,6 +7,8 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-22
+
 ### Changed
 
 - Keep relay subscriptions open without replaying the feed every two minutes. Fetch missing profiles and parent notes in batches and drop them when they leave the feed.
@@ -70,7 +72,8 @@ and [Semantic Versioning](https://semver.org/).
 - Give bar icons explicit dimensions so they remain visible.
 - Keep subscriptions open to new events after the initial sync.
 
-[Unreleased]: https://github.com/dergigi/nostr-desktop-notifications/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/dergigi/nostr-desktop-notifications/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/dergigi/nostr-desktop-notifications/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/dergigi/nostr-desktop-notifications/compare/b290b06...v1.2.0
